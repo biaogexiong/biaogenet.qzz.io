@@ -5,12 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="錶哥熊工具-刮刮樂">
   <title>刮刮樂|biaogeNet</title>
-  <link rel="icon" href="https://biaogenet.qzz.io/images/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css">
+
+  <link rel="icon"
+        href="https://biaogenet.qzz.io/images/favicon.png"
+        type="image/png" />
+
+  <link rel="stylesheet"
+        href="https://biaogenet.qzz.io/styles/green.css">
 
   <style>
+
     /* =========================
-       刮刮樂專用樣式，不修改 green.css
+       刮刮樂專用樣式
     ========================= */
 
     .scratch-settings {
@@ -25,7 +31,6 @@
       padding: 12px;
       border-radius: 12px;
       border: 1px solid #ccc;
-      font-size: 16px;
       resize: vertical;
     }
 
@@ -41,21 +46,9 @@
       border: none;
       border-radius: 10px;
       cursor: pointer;
-      font-size: 16px;
-    }
-
-    .scratch-start {
-      background: #22b14c;
-      color: white;
-    }
-
-    .scratch-clear {
-      background: #ddd;
-      color: #333;
     }
 
     .scratch-hint {
-      font-size: 14px;
       opacity: 0.7;
     }
 
@@ -68,10 +61,13 @@
 
     #scratchCards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
       gap: 18px;
       margin-top: 20px;
-
+      padding:
+        0 20px 20px;
+      box-sizing: border-box;
     }
 
     .scratch-card {
@@ -80,7 +76,6 @@
       border-radius: 18px;
       overflow: hidden;
       background: white;
-
     }
 
     .scratch-result {
@@ -92,9 +87,9 @@
       text-align: center;
       padding: 20px;
       box-sizing: border-box;
-      font-size: 23px;
       font-weight: bold;
       background-color: #c0e0b8;
+      font-size: 24px;
     }
 
     .scratch-cover {
@@ -102,29 +97,38 @@
       inset: 0;
       touch-action: none;
       cursor: crosshair;
-
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .scratch-cover canvas {
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .scratch-number {
       position: absolute;
       top: 9px;
       left: 10px;
-      background: rgba(255,255,255,0.75);
+      background:
+        rgba(255,255,255,0.55);
       padding: 4px 9px;
       border-radius: 20px;
-      font-size: 12px;
       pointer-events: none;
+      z-index: 2;
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
 
     .scratch-card.revealed .scratch-cover {
+      font-size: 24px;
       display: none;
-    }    /* =========================
+    }
+    /* =========================
        選單永遠在最上層
     ========================= */
 
@@ -133,85 +137,124 @@
       z-index: 99999 !important;
     }
 
-    /*
-      內容區保持在選單下面。
-      即使刮刮卡有 position/z-index，
-      也不會蓋過側邊選單。
-    */
     .content {
       position: relative;
       z-index: 1;
     }
+
   </style>
 </head>
-
 <body>
+<!-- =========================
+     頂部
+========================= -->
 
 <div class="container">
-  <div class="menu-btn" onclick="OpenMenu()">☰</div>
 
-  <img class="topimg"
-       src="https://biaogenet.qzz.io/images/favicon.png"
-       alt="錶哥網小圖示"/>
+  <div class="menu-btn"
+       onclick="OpenMenu()">
+    ☰
+  </div>
 
-  <h3 class="title">錶哥網|biaogeNet</h3>
-</div><!-- =========================
+  <img
+    class="topimg"
+    src="https://biaogenet.qzz.io/images/favicon.png"
+    alt="錶哥網小圖示"
+  />
+
+  <h3 class="title">
+    錶哥網|biaogeNet
+  </h3>
+
+</div>
+<!-- =========================
      側邊選單
 ========================= -->
 
-<div id="sideMenu" class="side-menu">
-  <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
-  <a href="https://biaogenet.qzz.io/imagedow.html">素材下載</a>
-  <a href="https://biaogenet.qzz.io/appstore.html">應用程式商店</a>
-  <a href="https://biaogenet.qzz.io/coin.html">投硬幣</a>
-  <a href="https://biaogenet.qzz.io/pp.html">隱私權政策</a>
-</div><!-- =========================
+<div id="sideMenu"
+     class="side-menu">
+
+  <a href="https://biaogenet.qzz.io">
+    錶哥網首頁
+  </a>
+
+  <a href="https://biaogenet.qzz.io/imagedow.html">
+    素材下載
+  </a>
+
+  <a href="https://biaogenet.qzz.io/appstore.html">
+    應用程式商店
+  </a>
+
+  <a href="https://biaogenet.qzz.io/coin.html">
+    投硬幣
+  </a>
+
+  <a href="https://biaogenet.qzz.io/pp.html">
+    隱私權政策
+  </a>
+
+</div>
+<!-- =========================
      網頁內容
 ========================= -->
 
 <div class="content">
 
   <h1>幸運刮刮樂</h1>
-
-  <div>
+  <div class="scratch-settings">
 
     <h3>自訂獎項</h3>
 
     <p>
       每行輸入一個獎項，開始遊戲後會自動隨機打亂順序。
     </p>
-
     <textarea id="scratchItems">錶哥熊
 綠熊
 風格熊</textarea>
+    <div class="scratch-buttons">
 
-    <div>
-      <button onclick="startScratch()">打亂</button>
-      <button onclick="clearScratch()">清空</button>
+      <button
+        onclick="startScratch()">
+        打亂
+      </button>
+
+      <button
+        onclick="clearScratch()">
+        清空
+      </button>
+
+      <button
+        onclick="revealAllScratch()">
+        全部揭曉
+      </button>
+
     </div>
 
   </div>
-
   <div id="scratchStatus"></div>
-
   <div id="scratchCards"></div>
 
-</div><script>
-
+</div>
+<script>
 /* =========================
    biaogeNet 選單
 ========================= */
 
 const sideMenu =
-  document.getElementById("sideMenu");function OpenMenu() {
+  document.getElementById("sideMenu");
+function OpenMenu() {
 
   sideMenu.classList.toggle("open");
 
-}/* =========================
+}
+/* =========================
    從 menu.json 載入選單
 ========================= */
 
-fetch("https://biaogenet.qzz.io/menu.json")
+fetch(
+  "https://biaogenet.qzz.io/menu.json"
+)
 
   .then(r => r.json())
 
@@ -219,7 +262,10 @@ fetch("https://biaogenet.qzz.io/menu.json")
 
     sideMenu.innerHTML = "";
 
-    for (const [name, url] of Object.entries(menu)) {
+    for (
+      const [name, url]
+      of Object.entries(menu)
+    ) {
 
       const a =
         document.createElement("a");
@@ -241,18 +287,26 @@ fetch("https://biaogenet.qzz.io/menu.json")
 
     console.error(err);
 
-  });/* =========================
+  });
+/* =========================
    幸運刮刮樂
 ========================= */
 
 const scratchItems =
-  document.getElementById("scratchItems");
+  document.getElementById(
+    "scratchItems"
+  );
 
 const scratchCards =
-  document.getElementById("scratchCards");
+  document.getElementById(
+    "scratchCards"
+  );
 
 const scratchStatus =
-  document.getElementById("scratchStatus");/* =========================
+  document.getElementById(
+    "scratchStatus"
+  );
+/* =========================
    隨機打亂
 ========================= */
 
@@ -266,7 +320,8 @@ function shuffle(array) {
 
     const j =
       Math.floor(
-        Math.random() * (i + 1)
+        Math.random() *
+        (i + 1)
       );
 
     [
@@ -281,8 +336,8 @@ function shuffle(array) {
   }
 
   return array;
-
-}/* =========================
+}
+/* =========================
    HTML 安全處理
 ========================= */
 
@@ -305,17 +360,24 @@ function escapeHTML(text) {
     }
   );
 
-}/* =========================
+}
+/* =========================
    建立刮刮卡
 ========================= */
 
-function createScratchCard(text, number) {
+function createScratchCard(
+  text,
+  number
+) {
 
   const card =
-    document.createElement("div");
+    document.createElement(
+      "div"
+    );
 
   card.className =
-    "scratch-card";  card.innerHTML = `
+    "scratch-card";
+  card.innerHTML = `
 
     <div class="scratch-number">
       第 ${number} 張
@@ -329,162 +391,263 @@ function createScratchCard(text, number) {
       <canvas></canvas>
     </div>
 
-  `;  const canvas =
-    card.querySelector("canvas");
+  `;
+  const canvas =
+    card.querySelector(
+      "canvas"
+    );
 
   const cover =
-    card.querySelector(".scratch-cover");
-
+    card.querySelector(
+      ".scratch-cover"
+    );
   const ctx =
-    canvas.getContext("2d");  let drawing = false;
+    canvas.getContext(
+      "2d"
+    );
+  let drawing = false;
 
-  let scratchCount = 0;
-
-  let revealed = false;  /* =========================
+  let revealed = false;
+  /* =========================
      設定畫布
   ========================= */
 
   function resizeCanvas() {
 
     const rect =
-      canvas.getBoundingClientRect();
-
+      cover.getBoundingClientRect();
     const scale =
-      window.devicePixelRatio || 1;    canvas.width =
-      rect.width * scale;
-
+      window.devicePixelRatio || 1;
+    canvas.width =
+      Math.max(
+        1,
+        Math.floor(
+          rect.width * scale
+        )
+      );
     canvas.height =
-      rect.height * scale;    ctx.setTransform(
+      Math.max(
+        1,
+        Math.floor(
+          rect.height * scale
+        )
+      );
+    canvas.style.width =
+      rect.width + "px";
+
+    canvas.style.height =
+      rect.height + "px";
+    ctx.setTransform(
       scale,
       0,
       0,
       scale,
       0,
       0
-    );    ctx.globalCompositeOperation =
-      "source-over";    ctx.fillStyle =
-      "#aeb5b0";    ctx.fillRect(
+    );
+    /* 刮刮卡灰色塗層 */
+
+    ctx.globalCompositeOperation =
+      "source-over";
+
+    ctx.fillStyle =
+      "#aeb5b0";
+
+    ctx.fillRect(
       0,
       0,
       rect.width,
       rect.height
-    );    ctx.fillStyle =
-      "#ffffff";    ctx.font =
-      "bold 24px system-ui";    ctx.textAlign =
-      "center";    ctx.textBaseline =
-      "middle";    ctx.fillText(
+    );
+    /* 中間文字 */
+
+    ctx.fillStyle =
+      "#ffffff";
+
+    ctx.font =
+      "bold 24px system-ui";
+
+    ctx.textAlign =
+      "center";
+
+    ctx.textBaseline =
+      "middle";
+
+    ctx.fillText(
       "熊~刮我",
       rect.width / 2,
       rect.height / 2
-    );    ctx.globalCompositeOperation =
+    );
+    /* 開始使用橡皮擦模式 */
+
+    ctx.globalCompositeOperation =
       "destination-out";
 
-  }  requestAnimationFrame(
+    /* 筆刷大小 */
+
+    ctx.lineWidth = 40;
+
+    ctx.lineCap = "round";
+
+    ctx.lineJoin = "round";
+
+  }
+  requestAnimationFrame(
     resizeCanvas
-  );  /* =========================
-     取得滑鼠／觸控座標
+  );
+  /* =========================
+     取得觸控／滑鼠座標
   ========================= */
 
   function getPosition(event) {
 
     const rect =
-      canvas.getBoundingClientRect();    const point =
-      event.touches
-        ? event.touches[0]
-        : event;    return [
+      canvas.getBoundingClientRect();
+    return [
 
-      point.clientX -
+      event.clientX -
         rect.left,
 
-      point.clientY -
+      event.clientY -
         rect.top
 
     ];
 
-  }  /* =========================
-     刮
+  }
+  /* =========================
+     開始刮
+  ========================= */
+
+  function startScratch(event) {
+
+    if (revealed)
+      return;
+    event.preventDefault();
+    drawing = true;
+    /*
+     * 鎖定目前的觸控／滑鼠
+     */
+
+    try {
+
+      canvas.setPointerCapture(
+        event.pointerId
+      );
+
+    } catch (e) {}
+    const [x, y] =
+      getPosition(event);
+    ctx.beginPath();
+
+    ctx.moveTo(
+      x,
+      y
+    );
+    /*
+     * 點一下也會留下刮痕
+     */
+
+    ctx.lineTo(
+      x + 0.1,
+      y + 0.1
+    );
+
+    ctx.stroke();
+
+  }
+  /* =========================
+     持續刮
   ========================= */
 
   function scratch(event) {
 
-    if (revealed)
-      return;    event.preventDefault();    const [x, y] =
-      getPosition(event);    if (!drawing) {
+    if (
+      !drawing ||
+      revealed
+    )
+      return;
+    event.preventDefault();
+    const [x, y] =
+      getPosition(event);
+    ctx.lineTo(
+      x,
+      y
+    );
+    ctx.stroke();
 
-      drawing = true;
+  }
+  /* =========================
+     結束刮
+  ========================= */
 
-      ctx.beginPath();
-
-      ctx.moveTo(x, y);
-
-    }
-
-    else {
-
-      ctx.lineTo(x, y);
-
-      ctx.stroke();
-
-    }    ctx.lineWidth =
-      32;    ctx.lineCap =
-      "round";    ctx.lineJoin =
-      "round";    scratchCount++;    /* =========================
-       自動揭曉
-    ========================= */
-
-    if (scratchCount >= 99999) {
-      card.classList.add(
-        "revealed"
-      );      scratchStatus.textContent =
-        "刮開完成！";
-
-    }
-
-  }  function stopScratch() {
+  function stopScratch(event) {
 
     drawing = false;
 
     ctx.beginPath();
+    if (
+      event &&
+      canvas.hasPointerCapture &&
+      canvas.hasPointerCapture(
+        event.pointerId
+      )
+    ) {
 
-  }  /* =========================
-     電腦滑鼠
+      try {
+
+        canvas.releasePointerCapture(
+          event.pointerId
+        );
+
+      } catch (e) {}
+
+    }
+
+  }
+  /* =========================
+     Pointer Events
+     支援：
+
+     Android
+     iPhone / iPad
+     Windows
+     滑鼠
+     觸控筆
   ========================= */
 
   canvas.addEventListener(
-    "mousedown",
-    scratch
+    "pointerdown",
+    startScratch
   );
-
   canvas.addEventListener(
-    "mousemove",
+    "pointermove",
     scratch
   );
+  canvas.addEventListener(
+    "pointerup",
+    stopScratch
+  );
+  canvas.addEventListener(
+    "pointercancel",
+    stopScratch
+  );
+  /*
+   * 如果瀏覽器失去焦點，
+   * 確保不會卡在 drawing 狀態
+   */
 
   window.addEventListener(
-    "mouseup",
-    stopScratch
-  );  /* =========================
-     手機觸控
-  ========================= */
+    "blur",
+    () => {
 
-  canvas.addEventListener(
-    "touchstart",
-    scratch,
-    { passive: false }
+      drawing = false;
+
+    }
   );
+  return card;
 
-  canvas.addEventListener(
-    "touchmove",
-    scratch,
-    { passive: false }
-  );
-
-  canvas.addEventListener(
-    "touchend",
-    stopScratch
-  );  return card;
-
-}/* =========================
+}
+/* =========================
    開始遊戲
 ========================= */
 
@@ -496,22 +659,29 @@ function startScratch() {
       .split(/\n+/)
 
       .map(
-        item => item.trim()
+        item =>
+          item.trim()
       )
 
-      .filter(Boolean);  if (items.length === 0) {
+      .filter(Boolean);
+  if (
+    items.length === 0
+  ) {
 
     scratchStatus.textContent =
       "請至少輸入一個獎項！";
 
     return;
 
-  }  /* 隨機打亂 */
+  }
+  /* 隨機打亂 */
 
-  shuffle(items);  /* 清除舊刮刮卡 */
+  shuffle(items);
+  /* 清除舊刮刮卡 */
 
   scratchCards.innerHTML =
-    "";  /* 建立新卡片 */
+    "";
+  /* 建立新卡片 */
 
   items.forEach(
     (item, index) => {
@@ -520,15 +690,18 @@ function startScratch() {
         createScratchCard(
           item,
           index + 1
-        );      scratchCards.appendChild(
+        );
+      scratchCards.appendChild(
         card
       );
 
     }
-  );  scratchStatus.textContent =
+  );
+  scratchStatus.textContent =
     `已隨機打亂 ${items.length} 張刮刮卡！`;
 
-}/* =========================
+}
+/* =========================
    清空
 ========================= */
 
@@ -543,7 +716,29 @@ function clearScratch() {
   scratchStatus.textContent =
     "";
 
-}/* =========================
+}
+/* =========================
+   全部揭曉
+========================= */
+
+function revealAllScratch() {
+
+  document
+    .querySelectorAll(
+      ".scratch-card"
+    )
+    .forEach(card => {
+
+      card.classList.add(
+        "revealed"
+      );
+
+    });
+  scratchStatus.textContent =
+    "全部揭曉完成！";
+
+}
+/* =========================
    網頁載入時自動開始
 ========================= */
 
