@@ -3,5 +3,10 @@
     "name": "🔨<br>打地熊",
     "url": "https://biaogenet.qzz.io/misc/games/whack.html",
     "type": "action"
+  },
+  {
+    "name": "📋<br>熊格測試",
+    "url": "https://biaogenet.qzz.io/misc/games/whack.html",
+    "type": "text"
   }
 ]

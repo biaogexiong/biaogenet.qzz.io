@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="回答幾個簡單的問題，看看你屬於哪種熊格！">
+  <title>熊格|biaogeNet</title>
+  <link rel="icon" href="https://biaogenet.qzz.io/images/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css">
+  <style>
+    #options {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+    }
+    
+    .option {
+      border: 1px solid rgba(255, 255, 255, 0.30);
+      color: var(--text);
+      border-radius: 16px;
+      background: var(--input);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      font-weight: bold;
+      font-size: 20px;
+      align-items: center;
+      gap: 14px;
+      width: 67%;
+      text-align: left;
+      padding: 16px;
+    }
+
+    .option.selected {
+      border: 3px solid #22b14c;
+    }
+
+    .option-icon {
+      font-size: 27px;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      line-height: 1.6;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .progress-track {
+      width: 90%;
+      max-width: 420px;
+      height: 18px;
+      background: rgba(128,128,128,.2);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0 auto; 
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #22b14c, #22b1c2);
+      transition: width 0.3s;
+    }
+    
+    .result-bear {
+      font-size: 92px;
+      margin: 8px 0;
+      animation: bearPop 0.6s ease;
+    }
+    
+    @keyframes bearPop {
+      0% {
+        transform: scale(0.5) rotate(-10deg);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.15) rotate(5deg);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="container">
+  <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
+  <img class="topimg" src="https://biaogenet.qzz.io/images/favicon.png" alt="錶哥網小圖示"/>
+  <h3 class="title">錶哥網|biaogeNet</h3>
+</div>
+<div id="sideMenu" class="side-menu">
+  <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
+  <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
+  <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
+ </div>
+   <div class="content" id="content">
+     <h1>錶哥網熊格測驗</h1>
+     <p>看看你是哪一種熊！</p>
+     <div id="startScreen">
+          <h2>你是哪一種熊？</h2>
+          <p>每個人使用錶哥網的方式都不一樣。<br>回答幾個簡單的問題，看看你屬於哪種熊格！</p>
+          <p>共有 8 道題目，沒有標準答案。</p>
+          <button onclick="startQuiz()">開始測驗</button>
+        </div>
+        <div id="quizScreen" class="hidden">
+          <div>
+            <div>
+              <span id="questionCount">第 1 題 / 共 8 題</span>
+              <span id="progressPercent">12%</span>
+            </div>
+          <div class="progress-track">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+       </div>
+       <h2 id="questionTitle"></h2>
+       <div id="options"></div>
+       <h3></h3>
+       <button id="prevBtn" onclick="previousQuestion()">上一題</button>
+       <button id="nextBtn" onclick="nextQuestion()">下一題</button>
+ </div>
+ <div id="resultScreen" class="result hidden">
+   <div class="result-label">你的熊格是</div>
+   <div class="result-bear" id="resultBear"></div>
+   <h2 id="resultName"></h2>
+   <div class="result-description" id="resultDescription"></div>
+   <p class="result-tip" id="resultTip"></p>
+   <button onclick="restartQuiz()">再測一次</button>
+   <button onclick="shareResult()">分享</button>
+ </div>
+</div>
+</body>
+    <script>
+        function OpenMenu() {
+          document.getElementById("sideMenu").classList.toggle("open");
+        }
+    </script>
+    <script>
+    const sideMenu = document.getElementById("sideMenu");
+    
+    fetch("https://biaogenet.qzz.io/menu.json")
+      .then(r => r.json())
+      .then(menu => {
+        sideMenu.innerHTML = "";
+        for (const [name, url] of Object.entries(menu)) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.textContent = name;
+          sideMenu.appendChild(a);
+        }
+      })
+      .catch(err => {
+        // 若選單 JSON 暫時無法載入，保留 HTML 內建選單。
+        console.error("選單載入失敗，使用內建選單：", err);
+      });
+    </script>
+    <script>
+    const bearTypes = {
+        beginner: {
+            name: "新手熊",
+            emoji: "🐻",
+            description: "你正在探索錶哥網的世界，每一次點擊都可能發現新的東西！",
+            tip: "錶哥熊小建議：多逛逛錶哥網的選單，慢慢解鎖新功能！"
+        },
+        question: {
+            name: "問號熊",
+            emoji: "❓",
+            description: "你常常打開錶哥網，卻不知道要做什麼。",
+            tip: "錶哥熊小建議：試著找一個感興趣的功能，開始你的錶哥網探索之旅！"
+        },
+        gamer: {
+            name: "遊戲熊",
+            emoji: "🎮",
+            description: "你天天打開錶哥網，最喜歡的地方就是錶哥遊樂園！",
+            tip: "錶哥熊小建議：挑戰新遊戲，看看自己能不能成為遊樂園高手！"
+        },
+        destroyer: {
+            name: "破壞熊",
+            emoji: "💥",
+            description: "你是錶哥網裡的混亂製造者，總能讓平靜的網站變得熱鬧。",
+            tip: "錶哥熊小建議：搞怪也要注意網站功能，別讓其他熊找不到回家的路！"
+        }
+    };
+    const questions = [
+        {
+            title: "你加入錶哥網多久了？",
+            options:[
+                ["🐣", "剛加入，還在熟悉中", "beginner"],
+                ["❓", "加入一陣子，但還是不太懂", "question"],
+                ["🎮", "很久了，常常來玩遊戲", "gamer"],
+                ["💥", "很久了，早就摸透各種功能", "destroyer"]
+            ]
+        },
+        {
+            title: "你打開錶哥網通常會做什麼？",
+            options:[
+                ["🔍", "到處看看有什麼新功能", "beginner"],
+                ["🤔", "打開後不知道要幹嘛", "question"],
+                ["🕹️", "直接進錶哥遊樂園玩遊戲", "gamer"],
+                ["🌀", "到處點選，試試看會發生什麼", "destroyer"]
+            ]
+        },
+        {
+            title: "你最熟悉錶哥網的哪個地方？",
+            options:[
+                ["🌱", "首頁和基本功能", "beginner"],
+                ["❔", "其實沒有特別熟悉的地方", "question"],
+                ["🎮", "錶哥遊樂園", "gamer"],
+                ["🛠️", "各種選單和特殊功能", "destroyer"]
+            ]
+        },
+        {
+            title: "如果錶哥網新增了一個功能，你會？",
+            options:[
+                ["📖", "先看看介紹，學習怎麼使用", "beginner"],
+                ["😶", "看了也不知道這是什麼", "question"],
+                ["🎯", "希望是新遊戲或新挑戰", "gamer"],
+                ["🧪", "馬上測試，看看能不能搞出新花樣", "destroyer"]
+            ]
+        },
+        {
+            title: "你一天大概會打開錶哥網幾次？",
+            options:[
+                ["🌤️", "偶爾想起來才打開", "beginner"],
+                ["👀", "常常打開，但沒有固定目的", "question"],
+                ["🎮", "每天都會來玩遊戲", "gamer"],
+                ["💣", "很多次，因為還有功能沒玩過", "destroyer"]
+            ]
+        },
+        {
+            title: "你看到「選單掉落」會怎麼做？",
+            options:[
+                ["😯", "這是什麼？我想先了解", "beginner"],
+                ["❓", "我看不懂這個功能", "question"],
+                ["🎮", "我比較想去玩遊戲", "gamer"],
+                ["💥", "當然要試試看，讓選單掉下來！", "destroyer"]
+            ]
+        },
+        {
+            title: "你覺得自己是錶哥網的哪種使用者？",
+            options:[
+                ["🐣", "正在學習的新成員", "beginner"],
+                ["❓", "來了很多次但還是很迷惑", "question"],
+                ["🏆", "遊戲高手與遊樂園常客", "gamer"],
+                ["🌀", "喜歡探索特殊功能的搞怪熊", "destroyer"]
+            ]
+        },
+        {
+            title: "如果現在讓你自由使用錶哥網，你會？",
+            options:[
+                ["🧭", "繼續探索網站", "beginner"],
+                ["💭", "先看看有什麼可以做", "question"],
+                ["🕹️", "馬上去玩錶哥遊樂園", "gamer"],
+                ["💥", "試試各種有趣的功能和效果", "destroyer"]
+            ]
+        }
+    ];
+    let currentQuestion = 0;
+    let answers = [];
+    function startQuiz() {
+        currentQuestion = 0;
+        answers = [];
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("quizScreen").classList.remove("hidden");
+        renderQuestion();
+    }
+    function renderQuestion() {
+        const question = questions[currentQuestion];
+        const total = questions.length;
+        const progress = Math.round(((currentQuestion + 1) / total) * 100);
+        document.getElementById("questionCount").textContent = `第 ${currentQuestion + 1} 題 / 共 ${total} 題`;
+        document.getElementById("progressPercent").textContent = `${progress}%`;
+        document.getElementById("progressBar").style.width = `${progress}%`;
+        document.getElementById("questionTitle").textContent = question.title;
+        const optionsElement = document.getElementById("options");
+        optionsElement.innerHTML = "";
+        question.options.forEach(
+            (option, index) => {
+                const button = document.createElement("button");
+                button.className = "option";
+                if (answers[currentQuestion] === option[2]) {
+                    button.classList.add("selected");
+                }
+                const icon = document.createElement("span");
+                icon.className = "option-icon";
+                icon.textContent = option[0];
+                const text = document.createElement("span");
+                text.className = "option-text";
+                text.textContent = option[1];
+                button.append(icon, text);
+                button.onclick = () => {
+                    answers[currentQuestion] = option[2];
+                    renderQuestion();
+                };
+                optionsElement.appendChild(button);
+            }
+        );
+        document.getElementById("prevBtn").disabled = currentQuestion === 0;
+        document.getElementById("nextBtn").textContent = currentQuestion === total - 1 ? "查看結果" : "下一題";
+    }
+    function nextQuestion() {
+        if (!answers[currentQuestion]) {
+            alert("請先選擇一個答案！");
+            return;
+        }
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        } else {
+            showResult();
+        }
+    }
+    function previousQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+        }
+    }
+    function showResult() {
+        const scores = {
+            beginner: 0,
+            question: 0,
+            gamer: 0,
+            destroyer: 0
+        };
+        answers.forEach(answer => {
+            scores[answer]++;
+        });
+        const highestScore = Math.max(...Object.values(scores));
+        const tiedTypes = Object.keys(scores).filter(type => scores[type] === highestScore);
+        let resultType;
+        if (tiedTypes.length === 1) {
+            resultType = tiedTypes[0];
+        } else {
+            // 平手時，以最後選擇的相同類型作為結果
+            resultType = [...answers].reverse().find(answer => tiedTypes.includes(answer));
+        }
+        const result = bearTypes[resultType];
+        document.getElementById("quizScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.remove("hidden");
+        document.getElementById("resultBear").textContent = result.emoji;
+        document.getElementById("resultName").textContent = result.name;
+        document.getElementById("resultDescription").textContent = result.description;
+        document.getElementById("resultTip").textContent = result.tip;
+    }
+    function restartQuiz() {
+        startQuiz();
+    }
+    function shareResult() {
+        const name = document.getElementById("resultName").textContent;
+        const text = `我在錶哥網熊格測驗中測出了「${name}」！` + `快來看看你是哪一種熊！\n` + `https://biaogenet.qzz.io`;
+        if (navigator.share) {
+            navigator.share({
+                title: "錶哥網熊格測驗",
+                text: text
+            }).catch(() => {});
+        } else
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => alert("測驗結果已複製！")).catch(() => alert(text));
+            } else {
+                alert(text);
+            }
+    }
+    </script>
+</html>
