@@ -98,6 +98,42 @@
       filter: invert(1) !important;
     }
 
+    .shield-pop {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      font-size: clamp(110px, 28vw, 260px);
+      line-height: 1;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
+    }
+
+    .shield-pop.play {
+      animation: shieldFly 1.15s cubic-bezier(.2,.75,.25,1) both;
+    }
+
+    @keyframes shieldFly {
+      0% {
+        opacity: 0;
+        transform: translateX(100vw) scale(1.25);
+      }
+      12% {
+        opacity: 1;
+      }
+      58% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(0) scale(0.05);
+      }
+    }
+
     .difficulty-overlay {
       position: fixed;
       inset: 0;
@@ -181,11 +217,86 @@
     }
     
     #hard {
-      background: rgba(174, 47, 6, 0.80);
+      background: rgba(174, 27, 6, 0.80);
     }
-    
+
     #leisure {
       background: rgba(177, 97, 246, 0.80);
+    }
+    
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      width: min(100%, 320px);
+      margin: 20px auto;
+    }
+    
+    .toolbar a {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 100px;
+      width: 100px;
+      padding: 18px 10px;
+      text-decoration: none;
+      text-align: center;
+      font-size: 20px;
+      line-height: 1.5;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.14),
+        inset 1px 1px 2px rgba(255, 255, 255, 0.20);
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    }
+    
+    #noTnt {
+      background: rgba(174, 27, 6, 0.80);
+      color: #fff;
+    }
+    
+    #slowBear {
+      background: rgba(4, 157, 226, 0.80);
+      color: #fff;
+    }
+    
+    #dontDie {
+      background: rgba(234, 217, 6, 0.80);
+      color: #000;
+    }
+    
+    @media (hover: hover) and (pointer: fine) {
+      .toolbar a:hover {
+        transform: scale(1.03);
+      }
+    }
+    
+    .toolbar a:active {
+      background: rgba(172, 204, 164, 0.95);
+      transform: scale(0.93);
+    }
+    
+    .toolCounts {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.55);
+      color: #000;
+      padding: 4px 9px;
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 2;
+      width: 30px;
+      height: 20px;
+      font-size: 11px;
     }
   </style>
 </head>
@@ -208,6 +319,11 @@
     <div class="stat"><span>剩餘時間</span><strong id="time">?</strong></div>
     <div class="stat"><span>最高紀錄</span><strong id="best">0</strong></div>
   </section>
+  <div class="toolbar">
+    <a onclick="useTool(1)" id="noTnt">💣<br>去炸彈 <span id="noTntCount" class="toolCounts">1</span></a>
+    <a onclick="useTool(2)" id="slowBear">💤<br>慢速熊 <span id="slowBearCount" class="toolCounts">2</span></a>
+    <a onclick="useTool(3)" id="dontDie">🥇<br>免死牌 <span id="dontDieCount" class="toolCounts">1</span></a>
+  </div>
   <section class="board" id="board">
       <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
       <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
@@ -220,20 +336,22 @@
       <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
     </section>
   <button id="startBtn">開始遊戲</button>
-  <button id="resetBtn">重新開始</button>
+  <button id="stopBtn">停止遊戲</button>
   <p id="message">按下「開始遊戲」即可挑戰！</p>
   <p>每點中一隻錶哥熊即可獲得 1 分，<br>點到假的黑色錶哥熊則死亡。</p>
 </div>
+
+<div class="shield-pop" id="shieldPop" aria-hidden="true">🥇</div>
 
 <div class="difficulty-overlay" id="difficultyOverlay">
   <div class="difficulty-dialog" role="dialog" aria-modal="true" aria-labelledby="difficultyTitle">
     <h2 id="difficultyTitle">選擇遊戲難度</h2>
     <p>請選擇錶哥熊出現的挑戰時間</p>
     <div class="difficulty-options">
-      <button type="button" data-difficulty="1" id="easy">簡單・30 秒</button>
-      <button type="button" data-difficulty="2" id="normal">普通・25 秒</button>
-      <button type="button" data-difficulty="3" id="hard">困難・20 秒</button>
-      <button type="button" data-difficulty="0" id="leisure">休閒・不限時間</button>
+      <button type="button" data-difficulty="1" id="easy">😀 簡單・30 秒</button>
+      <button type="button" data-difficulty="2" id="normal">🙂 普通・25 秒</button>
+      <button type="button" data-difficulty="3" id="hard">😐 困難・20 秒</button>
+      <button type="button" data-difficulty="0" id="leisure">😎 休閒・不限</button>
     </div>
     <button type="button" class="difficulty-cancel" id="difficultyCancel">取消</button>
   </div>
@@ -267,20 +385,19 @@
       });
     </script>
     <script>
-    (() => {
       const holes = [...document.querySelectorAll('.hole')];
       const scoreEl = document.getElementById('score');
       const timeEl = document.getElementById('time');
       const bestEl = document.getElementById('best');
       const messageEl = document.getElementById('message');
       const startBtn = document.getElementById('startBtn');
-      const resetBtn = document.getElementById('resetBtn');
+      const stopBtn = document.getElementById('stopBtn');
       const difficultyOverlay = document.getElementById('difficultyOverlay');
+      const shieldPop = document.getElementById('shieldPop');
       const difficultyCancel = document.getElementById('difficultyCancel');
       const difficultyButtons = [...difficultyOverlay.querySelectorAll('[data-difficulty]')];
       const biaogeHit = new Audio("https://biaogenet.qzz.io/sounds/biaogeHit.wav");
       const biaogeOver = new Audio("https://biaogenet.qzz.io/sounds/ReingGameOver.wav");
-      
       const hitSays = [
         "夭壽！被打中了！啊啊啊！",
         "熊！！！",
@@ -310,6 +427,14 @@
       let popTimer = null;
       let roundToken = 0;
       let currentDifficulty = null;
+      let noTntCount = 1;
+      let slowBearCount = 1;
+      let dontDieCount = 0;
+      let noTntActive = false;
+      let slowBearActive = false;
+      let noTntTimer = null;
+      let slowBearTimer = null;
+      let currentBearDuration = 0;
     
       const difficultySettings = {
         "1": {
@@ -339,11 +464,28 @@
       };
     
       bestEl.textContent = best;
+      updateToolCounts();
       biaogeHit.preload = "auto";
       biaogeHit.load();
       biaogeOver.preload = "auto";
       biaogeOver.load();
-    
+      
+      function showShieldAnimation() {
+        shieldPop.classList.remove('play');
+        // 重新觸發動畫，確保每次免死牌生效都會播放。
+        void shieldPop.offsetWidth;
+        shieldPop.classList.add('play');
+      }
+
+      function updateToolCounts() {
+        document.getElementById('noTntCount').textContent = noTntCount;
+        document.getElementById('slowBearCount').textContent = slowBearCount;
+        document.getElementById('dontDieCount').textContent = dontDieCount;
+        document.getElementById('noTnt').setAttribute('aria-label', `去炸彈，剩餘 ${noTntCount} 個`);
+        document.getElementById('slowBear').setAttribute('aria-label', `慢速熊，剩餘 ${slowBearCount} 個`);
+        document.getElementById('dontDie').setAttribute('aria-label', `免死牌，剩餘 ${dontDieCount} 個`);
+      }
+
       function clearTimers() {
         clearInterval(countdown);
         clearTimeout(popTimer);
@@ -363,6 +505,7 @@
         if (score > best) {
           best = score;
           bestEl.textContent = best;
+      updateToolCounts();
     
           try {
             localStorage.setItem('biaogeWhackBest', String(best));
@@ -382,8 +525,7 @@
         holes[next].classList.add('up');
     
         const settings = difficultySettings[currentDifficulty];
-    
-        // 分數越高，熊出現的時間也會逐漸縮短
+
         const duration = Math.max(
           settings.minDuration,
           settings.duration - Math.floor(score / 4) * 45
@@ -404,8 +546,20 @@
         playing = false;
         roundToken++;
         clearTimers();
+        clearTimeout(noTntTimer);
+        clearTimeout(slowBearTimer);
+        noTntTimer = slowBearTimer = null;
+        noTntActive = slowBearActive = false;
         hideAll();
-
+        noTntCount = 1;
+        slowBearCount = 2;
+        dontDieCount = 1;
+        noTntActive = false;
+        slowBearActive = false;
+        noTntTimer = null;
+        slowBearTimer = null;
+        currentBearDuration = 0;
+        updateToolCounts();
         startBtn.disabled = false;
         startBtn.textContent = '再玩一次';
 
@@ -428,6 +582,11 @@
         currentDifficulty = result;
         score = 0;
         timeLeft = difficultySettings[result].time;
+        clearTimeout(noTntTimer);
+        clearTimeout(slowBearTimer);
+        noTntTimer = slowBearTimer = null;
+        noTntActive = false;
+        slowBearActive = false;
         playing = true;
         updateScore();
         if (Number.isNaN(timeLeft)) timeEl.textContent = "∞";
@@ -453,58 +612,152 @@
       function resetGame() {
         roundToken++;
         clearTimers();
-    
         playing = false;
         score = 0;
         timeLeft = "?";
         currentDifficulty = null;
-    
         updateScore();
         timeEl.textContent = timeLeft;
         hideAll();
-    
         startBtn.disabled = false;
         startBtn.textContent = '開始遊戲';
         messageEl.textContent = '已重新準備好，按下「開始遊戲」吧！';
+        noTntCount = 1;
+        slowBearCount = 2;
+        dontDieCount = 1;
+        noTntActive = false;
+        slowBearActive = false;
+        noTntTimer = null;
+        slowBearTimer = null;
+        currentBearDuration = 0;
+        updateToolCounts();
+      }
+      
+      function useTool(toolId) {
+        if (!playing) {
+          messageEl.textContent = '熊~請先開始遊戲，再使用道具！';
+          return;
+        }
+
+        switch (toolId) {
+          case 1:
+            if (noTntCount > 0 && !noTntActive) {
+              noTntCount--;
+              noTntActive = true;
+              clearTimeout(noTntTimer);
+              noTntTimer = setTimeout(() => {
+                noTntActive = false;
+                noTntTimer = null;
+                if (playing) messageEl.textContent = '去炸彈效果結束！';
+              }, 5000);
+
+              // 若使用時眼前已經是炸彈熊，立即轉成一般熊。
+              if (activeHole !== -1 && activeIsFake) {
+                activeIsFake = false;
+                holes[activeHole].classList.remove('fake');
+              }
+
+              updateToolCounts();
+              messageEl.textContent = '去炸彈已啟動！5 秒內的炸彈熊都會變成一般熊。';
+            } else if (noTntActive) {
+              messageEl.textContent = '去炸彈效果已經啟動，剩餘時間內炸彈熊都會變成一般熊！';
+            } else {
+              messageEl.textContent = '熊~去炸彈道具數量不足！';
+            }
+            break;
+          case 2:
+            if (slowBearCount > 0 && !slowBearActive) {
+              slowBearCount--;
+              slowBearActive = true;
+              clearTimeout(slowBearTimer);
+              slowBearTimer = setTimeout(() => {
+                slowBearActive = false;
+                slowBearTimer = null;
+                if (playing) messageEl.textContent = '慢速熊效果結束！';
+              }, 5000);
+
+              // 若目前已有熊露臉，立即延長牠的停留時間。
+              if (activeHole !== -1 && playing) {
+                clearTimeout(popTimer);
+                const token = roundToken;
+                const settings = difficultySettings[currentDifficulty];
+                popTimer = setTimeout(() => {
+                  if (token !== roundToken || !playing) return;
+                  hideAll();
+                  popTimer = setTimeout(() => showBear(token), settings.gap);
+                }, currentBearDuration * 2);
+              }
+
+              updateToolCounts();
+              messageEl.textContent = '慢速熊已啟動！接下來 5 秒內的熊露臉時間加倍。';
+            } else if (slowBearActive) {
+              messageEl.textContent = '慢速熊效果已經啟動，剩餘時間內的熊露臉時間都會加倍！';
+            } else {
+              messageEl.textContent = '熊~慢速熊道具數量不足！';
+            }
+            break;
+          case 3:
+            messageEl.textContent = `免死牌無法手動使用，目前有 ${dontDieCount} 個；遇到假熊時會自動生效。`;
+            break;
+          default:
+            messageEl.textContent = '熊~錯誤：未知道具！';
+        }
       }
     
-      holes.forEach((hole, index) => {
+    holes.forEach((hole, index) => {
         hole.addEventListener('click', () => {
-          if (!playing || index !== activeHole || hole.classList.contains('hit')) return;
+            if (!playing || index !== activeHole || hole.classList.contains('hit')) return;
+            
+            let savedByShield = false;
 
-          if (activeIsFake) {
-            biaogeOver.currentTime = 0;
-            biaogeOver.play().catch(error => {
-              console.warn("結束音效無法播放：", error);
-            });
-            endGame('fake');
-            return;
-          }
+            if (activeIsFake) {
+                if (noTntActive) {
+                    noTntActive = false;
+                    savedByShield = true;
+                    updateToolCounts();
+                    messageEl.textContent = "去炸彈生效！假熊安全解除，沒有扣分！";
+                } else if (dontDieCount > 0) {
+                    dontDieCount--;
+                    savedByShield = true;
+                    updateToolCounts();
+                    showShieldAnimation();
+                    messageEl.textContent = "免死牌救了你一命";
+                } else {
+                    biaogeOver.currentTime = 0;
+                    biaogeOver.play().catch(error => {
+                        console.warn("結束音效無法播放：", error);
+                    });
+                    endGame('fake');
+                    return;
+                }
+            }
     
-          clearTimeout(popTimer);
-          hole.classList.add('hit');
-          biaogeHit.currentTime = 0;
-            biaogeHit.play().catch(error => {
-              console.warn("受傷音效無法播放：", error);
-          });
+            clearTimeout(popTimer);
+            hole.classList.add('hit');
+            
+            if (!savedByShield) {
+                biaogeHit.currentTime = 0;
+                biaogeHit.play().catch(error => {
+                    console.warn("受傷音效無法播放：", error);
+                });
+
+                score++;
+                updateScore();
+                messageEl.textContent =
+                    hitSays[Math.floor(Math.random() * hitSays.length)];
+            }
     
-          score++;
-          updateScore();
+            activeHole = -1;
+            const token = roundToken;
+            const gap = difficultySettings[currentDifficulty].gap;
     
-          messageEl.textContent = hitSays[Math.floor(Math.random() * hitSays.length)];
-          activeHole = -1;
-    
-          const token = roundToken;
-          const gap = difficultySettings[currentDifficulty].gap;
-    
-          popTimer = setTimeout(() => {
-            if (!playing || token !== roundToken) return;
-    
-            hideAll();
-            showBear(token);
-          }, gap);
+            popTimer = setTimeout(() => {
+                if (!playing || token !== roundToken) return;
+                hideAll();
+                showBear(token);
+            }, gap);
         });
-      });
+    });
     
       difficultyButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -526,8 +779,7 @@
       });
     
       startBtn.addEventListener('click', startGame);
-      resetBtn.addEventListener('click', resetGame);
-    })();
+      stopBtn.addEventListener('click', resetGame);
     
     </script>
 </html>
