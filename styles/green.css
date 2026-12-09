@@ -26,6 +26,7 @@ body {
   font-weight: bold;
   font-synthesis: none;
   color: var(--text);
+  background: linear-gradient(var(--bg1), var(--bg2));
 }
 
 a {
@@ -41,7 +42,6 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(var(--bg1), var(--bg2));
   pointer-events: none;
 }
 
