@@ -1,268 +1,260 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="錶哥網有一些神奇遊戲，快來玩吧！">
-  <title>遊戲|biaogeNet</title>
-  <link rel="icon" href="https://biaogenet.qzz.io/images/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css">
-  <style>
-    .game-categories {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .tabSwitch {
-      border-radius: 999px;
-      padding: 8px 13px;
-      background: #fff;
-      color: #000;
-      cursor: pointer;
-      width: auto;
-      min-width: 92px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.14),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.20);
-      font-weight: bold;
-    }
-    
-    .tabSwitch.selected {
-      background: rgba(34, 177, 76, 0.80);
-      color: #fff;
-    }
-
-    .game-search {
-      width: min(100%, 520px);
-      display: block;
-      margin: 18px auto;
-      padding: 13px 18px;
-      outline: none;
-    }
-
-    #gameList {
-      display: grid;
-      grid-template-columns: repeat(
-        auto-fill,
-        minmax(min(100%, 155px), 1fr)
-      );
-      gap: 18px;
-      width: 100%;
-      margin: 0 auto;
-      text-align: center;
-    }
-
-    .game-card {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      min-width: 0;
-      padding: 18px 12px;
-      gap: 12px;
-      overflow: hidden;
-      color: var(--text);
-      text-decoration: none;
-      text-align: center;
-      font-size: 20px;
-      line-height: 1.5;
-      background: var(--crad);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 20px;
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.14),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.20);
-      transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
-    }
-    
-    .game-card:visited {
-      color: var(--text);
-    }
-    
-    .game-empty, .game-status {
-      grid-column: 1 / -1;
-      text-align: center;
-      opacity: .75;
-      padding: 18px;
-    }
-
-    @media (max-width: 480px) {
-      #gameList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-  </style>
-</head>
-<body>
-<div class="container" id="container">
-  <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
-  <img class="topimg" src="https://biaogenet.qzz.io/images/favicon.png" alt="錶哥網小圖示"/>
-  <h3 class="title">錶哥網|biaogeNet</h3>
-</div>
-<div id="sideMenu" class="side-menu">
-  <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
-  <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
-  <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
- </div>
-<div class="content" id="content">
-  <h1>錶哥遊樂園</h1>
-  <div id="gameCategories" class="game-categories">
-    <button class="tabSwitch selected" type="button" data-type="all">全部</button>
-    <button class="tabSwitch" type="button" data-type="puzzle">益智</button>
-    <button class="tabSwitch" type="button" data-type="casual">休閒</button>
-    <button class="tabSwitch" type="button" data-type="text">文字</button>
-    <button class="tabSwitch" type="button" data-type="action">動作</button>
-    <button class="tabSwitch" type="button" data-type="master-like">站長推薦</button>
-  </div>
-
-  <input
-    id="gameSearch"
-    class="game-search"
-    type="text"
-    placeholder="搜尋遊戲名稱..."
-    aria-label="搜尋遊戲"
-    autocomplete="off"
-  />
-
-  <div id="gameList" aria-live="polite">
-    <div class="game-status">正在載入遊戲資訊...</div>
-  </div>
-</div>
-</body>
-    <script>
-      function OpenMenu() {
-        document.getElementById("sideMenu").classList.toggle("open");
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="錶哥網有一些神奇遊戲，快來玩吧！" />
+    <title>遊戲|biaogeNet</title>
+    <link
+      rel="icon"
+      href="https://biaogenet.qzz.io/images/favicon.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css" />
+    <style>
+      .game-categories {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
       }
-      function BackHome() {
-        window.location.href = "https://biaogenet.qzz.io";
+
+      .tabSwitch {
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: #fff;
+        color: #000;
+        cursor: pointer;
+        width: auto;
+        min-width: 92px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.14),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.2);
+        font-weight: bold;
       }
-    </script>
-    <script>
-    const sideMenu = document.getElementById("sideMenu");
-    
-    fetch("https://biaogenet.qzz.io/menu.json")
-      .then(r => r.json())
-      .then(menu => {
-        sideMenu.innerHTML = "";
-        for (const [name, url] of Object.entries(menu)) {
-          const a = document.createElement("a");
-          a.href = url;
-          a.textContent = name;
-          sideMenu.appendChild(a);
+
+      .tabSwitch.selected {
+        background: rgba(34, 177, 76, 0.8);
+        color: #fff;
+      }
+
+      .game-search {
+        width: min(100%, 520px);
+        display: block;
+        margin: 18px auto;
+        padding: 13px 18px;
+        outline: none;
+      }
+
+      #gameList {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+        gap: 18px;
+        width: 100%;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .game-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        min-width: 0;
+        padding: 18px 12px;
+        gap: 12px;
+        overflow: hidden;
+        color: var(--text);
+        text-decoration: none;
+        text-align: center;
+        font-size: 20px;
+        line-height: 1.5;
+        background: var(--crad);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 20px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.14),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.2);
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .game-card:visited {
+        color: var(--text);
+      }
+
+      .game-empty,
+      .game-status {
+        grid-column: 1 / -1;
+        text-align: center;
+        opacity: 0.75;
+        padding: 18px;
+      }
+
+      @media (max-width: 480px) {
+        #gameList {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-      })
-      .catch(err => {
-        // 若選單 JSON 暫時無法載入，保留 HTML 內建選單。
-        console.error("選單載入失敗，使用內建選單：", err);
-      });
-    </script>
-    <script>
-      const gameListUrl = "https://biaogenet.qzz.io/misc/gamelist.json";
-      const gameList = document.getElementById("gameList");
-      const gameSearch = document.getElementById("gameSearch");
-      const categoryButtons = document.querySelectorAll("#gameCategories .tabSwitch");
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
+      <img
+        class="topimg"
+        src="https://biaogenet.qzz.io/images/favicon.png"
+        alt="錶哥網小圖示"
+      />
+      <h3 class="title">錶哥網|biaogeNet</h3>
+    </div>
+    <div id="sideMenu" class="side-menu">
+      <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
+      <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
+      <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
+    </div>
+    <div class="content" id="content">
+      <h1>錶哥遊樂園</h1>
+      <div id="gameCategories" class="game-categories">
+        <button class="tabSwitch selected" type="button" data-type="all">
+          全部
+        </button>
+        <button class="tabSwitch" type="button" data-type="puzzle">益智</button>
+        <button class="tabSwitch" type="button" data-type="casual">休閒</button>
+        <button class="tabSwitch" type="button" data-type="text">文字</button>
+        <button class="tabSwitch" type="button" data-type="action">動作</button>
+        <button class="tabSwitch" type="button" data-type="master-like">
+          站長推薦
+        </button>
+      </div>
 
-      let games = [];
-      let activeType = "all";
+      <input
+        id="gameSearch"
+        class="game-search"
+        type="text"
+        placeholder="搜尋遊戲名稱..."
+        aria-label="搜尋遊戲"
+        autocomplete="off"
+      />
 
-      // gamelist.json 使用陣列，每筆遊戲包含 name、url、type。
-      async function LoadGames() {
-        gameList.innerHTML = '<div class="game-status">熊~正在載入遊戲資訊...</div>';
+      <div id="gameList" aria-live="polite">
+        <div class="game-status">正在載入遊戲資訊...</div>
+      </div>
+    </div>
+  </body>
+  <script src="https://biaogenet.qzz.io/scripts/biaogenet.js" defer></script>
+  <script>
+    const gameListUrl = "https://biaogenet.qzz.io/misc/gamelist.json";
+    const gameList = document.getElementById("gameList");
+    const gameSearch = document.getElementById("gameSearch");
+    const categoryButtons = document.querySelectorAll(
+      "#gameCategories .tabSwitch"
+    );
 
-        try {
-          const response = await fetch(gameListUrl, { cache: "no-cache" });
-          if (!response.ok) throw new Error("HTTP " + response.status);
+    let games = [];
+    let activeType = "all";
 
-          const data = await response.json();
-          if (!Array.isArray(data)) {
-            throw new Error("熊~遊戲清單格式錯誤：最外層必須是陣列");
-          }
+    // gamelist.json 使用陣列，每筆遊戲包含 name、url、type。
+    async function LoadGames() {
+      gameList.innerHTML =
+        '<div class="game-status">熊~正在載入遊戲資訊...</div>';
 
-          games = data.filter(game =>
+      try {
+        const response = await fetch(gameListUrl, { cache: "no-cache" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("熊~遊戲清單格式錯誤：最外層必須是陣列");
+        }
+
+        games = data.filter(
+          game =>
             game &&
             typeof game.name === "string" &&
             typeof game.url === "string" &&
             typeof game.type === "string"
-          );
+        );
 
-          RenderGames();
-        } catch (error) {
-          console.error("熊~遊戲資訊載入失敗：", error);
-          gameList.innerHTML = '<div class="game-empty">熊~遊戲資訊載入失敗，請稍後再試。</div>';
-        }
+        RenderGames();
+      } catch (error) {
+        console.error("熊~遊戲資訊載入失敗：", error);
+        gameList.innerHTML =
+          '<div class="game-empty">熊~遊戲資訊載入失敗，請稍後再試。</div>';
       }
+    }
 
-      // 支援中文類別名稱及英文 type 值。
-      function NormalizeType(type) {
-        const aliases = {
-          "益智": "puzzle",
-          "休閒": "casual",
-          "文字": "text",
-          "動作": "action",
-          "站長推薦": "master-like"
-        };
-        return aliases[type] || type.toLowerCase();
-      }
+    // 支援中文類別名稱及英文 type 值。
+    function NormalizeType(type) {
+      const aliases = {
+        益智: "puzzle",
+        休閒: "casual",
+        文字: "text",
+        動作: "action",
+        站長推薦: "master-like"
+      };
+      return aliases[type] || type.toLowerCase();
+    }
 
-      function RenderGames() {
-        const keyword = gameSearch.value.trim().toLocaleLowerCase();
+    function RenderGames() {
+      const keyword = gameSearch.value.trim().toLocaleLowerCase();
 
-        const filtered = games.filter(game => {
-          const plainName = game.name
-            .replace(/<br\s*\/?\s*>/gi, " ")
-            .replace(/<[^>]*>/g, "")
-            .toLocaleLowerCase();
+      const filtered = games.filter(game => {
+        const plainName = game.name
+          .replace(/<br\s*\/?\s*>/gi, " ")
+          .replace(/<[^>]*>/g, "")
+          .toLocaleLowerCase();
 
-          const matchesName = plainName.includes(keyword);
+        const matchesName = plainName.includes(keyword);
 
-          // type 支援以空白分隔的多個標籤，例如：
-          // "action master-like"
-          const gameTypes = game.type
-            .split(/\s+/)
-            .filter(Boolean)
-            .map(NormalizeType);
+        // type 支援以空白分隔的多個標籤，例如：
+        // "action master-like"
+        const gameTypes = game.type
+          .split(/\s+/)
+          .filter(Boolean)
+          .map(NormalizeType);
 
-          const matchesType = activeType === "all" ||
-            gameTypes.includes(activeType);
+        const matchesType =
+          activeType === "all" || gameTypes.includes(activeType);
 
-          return matchesName && matchesType;
-        });
-
-        gameList.innerHTML = "";
-
-        if (filtered.length === 0) {
-          gameList.innerHTML = '<div class="game-empty">熊~找不到符合的遊戲。</div>';
-          return;
-        }
-
-        filtered.forEach(game => {
-          const link = document.createElement("a");
-          link.className = "game-card";
-          link.href = game.url;
-          link.innerHTML = game.name;
-          gameList.appendChild(link);
-        });
-      }
-
-      categoryButtons.forEach(button => {
-        button.addEventListener("click", () => {
-          activeType = button.dataset.type;
-          categoryButtons.forEach(item =>
-            item.classList.toggle("selected", item === button)
-          );
-          RenderGames();
-        });
+        return matchesName && matchesType;
       });
 
-      gameSearch.addEventListener("input", RenderGames);
-      LoadGames();
-    </script>
+      gameList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        gameList.innerHTML =
+          '<div class="game-empty">熊~找不到符合的遊戲。</div>';
+        return;
+      }
+
+      filtered.forEach(game => {
+        const link = document.createElement("a");
+        link.className = "game-card";
+        link.href = game.url;
+        link.innerHTML = game.name;
+        gameList.appendChild(link);
+      });
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        activeType = button.dataset.type;
+        categoryButtons.forEach(item =>
+          item.classList.toggle("selected", item === button)
+        );
+        RenderGames();
+      });
+    });
+
+    gameSearch.addEventListener("input", RenderGames);
+    LoadGames();
+  </script>
 </html>

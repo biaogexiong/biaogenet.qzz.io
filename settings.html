@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="在這裡你可以調設定，還可以..." />
+    <title>設定|biaogeNet</title>
+    <link
+      rel="icon"
+      href="https://biaogenet.qzz.io/images/favicon.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css" />
+    <style>
+      .setting-categories {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .tabSwitch {
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: #fff;
+        color: #000;
+        cursor: pointer;
+        width: auto;
+        min-width: 92px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.14),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.2);
+        font-weight: bold;
+      }
+      .tabSwitch.selected {
+        background: rgba(34, 177, 76, 0.8);
+        color: #fff;
+      }
+      #tabWarn.selected {
+        background: rgba(174, 37, 36, 0.8);
+        color: #fff;
+      }
+      .label-tabs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 5px;
+      }
+      .label-tabs p {
+        margin: 0;
+        font-size: 24px;
+      }
+      .warn-button {
+        background: rgba(174, 37, 36, 0.8);
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
+      <img
+        class="topimg"
+        src="https://biaogenet.qzz.io/images/favicon.png"
+        alt="錶哥網小圖示"
+      />
+      <h3 class="title">錶哥網|biaogeNet</h3>
+    </div>
+    <div id="sideMenu" class="side-menu">
+      <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
+      <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
+      <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
+    </div>
+    <div class="content" id="content">
+      <h1>設定</h1>
+      <div id="settingCategories" class="setting-categories">
+        <button
+          class="tabSwitch selected"
+          type="button"
+          linkcontent="contentDisplay"
+        >
+          顯示
+        </button>
+        <button class="tabSwitch" type="button" linkcontent="contentSound">
+          聲音
+        </button>
+        <button class="tabSwitch" type="button" linkcontent="contentLabs">
+          Labs
+        </button>
+        <button
+          class="tabSwitch"
+          type="button"
+          id="tabWarn"
+          linkcontent="contentWarn"
+        >
+          危險
+        </button>
+      </div>
+      <div id="contentDisplay">
+        <h3></h3>
+        <label class="label-tabs">
+          <input type="checkbox" id="settingDarkMode" />
+          <p>深色模式</p>
+        </label>
+        <label class="label-tabs">
+          <input type="checkbox" id="settingNoBlur" />
+          <p>禁用模糊</p>
+        </label>
+        <label class="label-tabs">
+          <input type="checkbox" id="settingNoAnimation" />
+          <p>禁用動畫</p>
+        </label>
+      </div>
+      <div id="contentSound" class="hidden">
+        <h3></h3>
+        <p>（還沒有選項）</p>
+      </div>
+      <div id="contentLabs" class="hidden">
+        <h3></h3>
+        <p>（還沒有選項）</p>
+      </div>
+      <div id="contentWarn" class="hidden">
+        <h3></h3>
+        <button onclick="clearMemory()" class="warn-button" type="button">
+          清除記憶
+        </button>
+      </div>
+    </div>
+    <script src="https://biaogenet.qzz.io/scripts/biaogenet.js" defer></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const tabs = document.querySelectorAll(".tabSwitch");
+        const darkMode = document.getElementById("settingDarkMode");
+        const noBlur = document.getElementById("settingNoBlur");
+        const noAnimation = document.getElementById("settingNoAnimation");
+        const panels = [
+          document.getElementById("contentDisplay"),
+          document.getElementById("contentSound"),
+          document.getElementById("contentLabs"),
+          document.getElementById("contentWarn")
+        ];
+        tabs.forEach(tab => {
+          tab.addEventListener("click", () => {
+            const target = tab.getAttribute("linkcontent");
+            tabs.forEach(item => {
+              item.classList.toggle("selected", item === tab);
+            });
+            panels.forEach(panel => {
+              panel.classList.toggle("hidden", panel.id !== target);
+            });
+          });
+        });
+        darkMode.checked = localStorage.getItem("biaogeDarkMode") === "true";
+        noBlur.checked = localStorage.getItem("biaogeNoBlur") === "true";
+        noAnimation.checked =
+          localStorage.getItem("biaogeNoAnimation") === "true";
+        darkMode.addEventListener("change", () => {
+          if (typeof setDarkMode === "function") {
+            setDarkMode(darkMode.checked);
+          } else {
+            document.documentElement.classList.toggle("dark", darkMode.checked);
+            localStorage.setItem("biaogeDarkMode", String(darkMode.checked));
+          }
+        });
+        noBlur.addEventListener("change", () => {
+          if (typeof setNoBlur === "function") {
+            setNoBlur(noBlur.checked);
+          } else {
+            document.documentElement.classList.toggle(
+              "no-blur",
+              noBlur.checked
+            );
+            localStorage.setItem("biaogeNoBlur", String(noBlur.checked));
+          }
+        });
+        noAnimation.addEventListener("change", () => {
+          if (typeof setNoAnimation === "function") {
+            setNoAnimation(noAnimation.checked);
+          } else {
+            document.documentElement.classList.toggle(
+              "no-animation",
+              noAnimation.checked
+            );
+            localStorage.setItem(
+              "biaogeNoAnimation",
+              String(noAnimation.checked)
+            );
+          }
+        });
+      });
+      
+      function clearMemory() {
+        if (confirm("確定要刪除所有記憶嗎？此操作無法復原。")) {
+          localStorage.clear();
+          sessionStorage.clear();
+          alert("熊~所有記憶已清除！");
+          location.reload();
+        }
+      }
+    </script>
+  </body>
+</html>

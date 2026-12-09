@@ -1,785 +1,873 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="抓準時機，點擊冒出來的錶哥熊！">
-  <title>打地熊|biaogeNet</title>
-  <link rel="icon" href="https://biaogenet.qzz.io/images/favicon.png" type="image/png" />
-  <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css">
-  <style>
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-      width: min(100%, 620px);
-      margin: 20px auto;
-    }
-    
-    .stat {
-      padding: 12px 6px; text-align: center;
-      border-radius: 17px;
-      background: rgba(192, 224, 184, 0.80);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.14),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.20);
-    }
-    
-    .stat span {
-      display: block;
-      color: rgba(0, 0, 0, 0.67);
-      font-size: 11px;
-    }
-    
-    .stat strong {
-      display: block;
-      margin-top: 3px;
-      color: #22b14c;
-      font-size: 25px;
-    }
-    
-    .board {
-      display:grid;
-      grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:clamp(10px,3vw,17px);
-      width:min(100%,500px);
-      margin:0 auto 18px;
-      padding:clamp(10px,3vw,17px);
-      box-shadow:inset 0 1px 5px rgba(255,255,255,.28);
-    }
-    
-    .hole {
-      position: relative; aspect-ratio: 1 / .88; min-width: 0; overflow: hidden;
-      border: 0; border-radius: 50% 50% 42% 42%;
-      background: #005000;
-      cursor: pointer; touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-    }
-    
-    .hole:active {
-      transform: none;
-    }
-    
-    .hole:hover {
-      transform: none;
-    }
-    
-    .bear {
-      position:relative;
-      z-index:1;
-      display:block;
-      width:100%;
-      height:100%;
-      object-fit:contain;
-      object-position:center bottom;
-      margin-bottom:-82%;
-      opacity:0;
-      transform:translateY(12px) scale(.82);
-      transition:margin-bottom .16s ease,opacity .12s ease,transform .16s ease;
-      pointer-events:none;
-      -webkit-user-drag:none;
-      filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));
-    }
-    
-    .hole.up .bear {
-      margin-bottom:64%;
-      opacity:1;
-      transform:translateY(0) scale(1);
-    }
-    
-    .hole.hit .bear {
-      transform: scale(0.95);
-      filter: sepia(1) saturate(10) hue-rotate(300deg);
-    }
-    
-    .hole.fake .bear {
-      filter: invert(1) !important;
-    }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="抓準時機，點擊冒出來的錶哥熊！" />
+    <title>打地熊|biaogeNet</title>
+    <link
+      rel="icon"
+      href="https://biaogenet.qzz.io/images/favicon.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css" />
+    <style>
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        width: min(100%, 620px);
+        margin: 20px auto;
+      }
 
-    .shield-pop {
-      position: fixed;
-      inset: 0;
-      z-index: 10000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0;
-      font-size: clamp(110px, 28vw, 260px);
-      line-height: 1;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
-    }
+      .stat {
+        padding: 12px 6px;
+        text-align: center;
+        border-radius: 17px;
+        background: var(--crad);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.14),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.2);
+      }
 
-    .shield-pop.play {
-      animation: shieldFly 1.15s cubic-bezier(.2,.75,.25,1) both;
-    }
+      .stat span {
+        display: block;
+        color: var(--text);
+        font-size: 11px;
+      }
 
-    @keyframes shieldFly {
-      0% {
+      .stat strong {
+        display: block;
+        margin-top: 3px;
+        color: #22b14c;
+        font-size: 25px;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(10px, 3vw, 17px);
+        width: min(100%, 500px);
+        margin: 0 auto 18px;
+        padding: clamp(10px, 3vw, 17px);
+      }
+
+      .hole {
+        position: relative;
+        aspect-ratio: 1 / 0.88;
+        min-width: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 50% 50% 42% 42%;
+        background: #005000;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+      }
+
+      .hole:active {
+        transform: none;
+      }
+
+      .hole:hover {
+        transform: none;
+      }
+
+      .bear {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: center bottom;
+        margin-bottom: -82%;
         opacity: 0;
-        transform: translateX(100vw) scale(1.25);
+        transform: translateY(12px) scale(0.82);
+        transition:
+          margin-bottom 0.16s ease,
+          opacity 0.12s ease,
+          transform 0.16s ease;
+        pointer-events: none;
+        -webkit-user-drag: none;
+        filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18));
       }
-      12% {
+
+      .hole.up .bear {
+        margin-bottom: 64%;
         opacity: 1;
+        transform: translateY(0) scale(1);
       }
-      58% {
-        opacity: 1;
-        transform: translateX(0) scale(1);
+
+      .hole.hit .bear {
+        transform: scale(0.95);
+        filter: sepia(1) saturate(10) hue-rotate(300deg);
       }
-      100% {
+
+      .hole.fake .bear {
+        filter: invert(1) !important;
+      }
+
+      .shield-pop {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
         opacity: 0;
-        transform: translateX(0) scale(0.05);
+        font-size: clamp(110px, 28vw, 260px);
+        line-height: 1;
+        filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.25));
       }
-    }
 
-    .difficulty-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(0, 0, 0, 0.48);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-    }
-
-    .difficulty-overlay.open {
-      display: flex;
-    }
-    
-    .difficulty-overlay.open .difficulty-dialog {
-      animation: difficultyPop 0.5s cubic-bezier(0.95, 1.05, 0.95, 1) both;
-    }
-    
-    @keyframes difficultyPop {
-      0% {
-        transform: scale(0.95);
+      .shield-pop.play {
+        animation: shieldFly 1.15s cubic-bezier(0.2, 0.75, 0.25, 1) both;
       }
-    
-      60% {
-        transform: scale(1.05);
+
+      @keyframes shieldFly {
+        0% {
+          opacity: 0;
+          transform: translateX(100vw) scale(1.25);
+        }
+        12% {
+          opacity: 1;
+        }
+        58% {
+          opacity: 1;
+          transform: translateX(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(0) scale(0.05);
+        }
       }
-    
-      80% {
-        transform: scale(0.95);
+
+      .difficulty-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.48);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
       }
-    
-      100% {
-        transform: scale(1);
+
+      .difficulty-overlay.open {
+        display: flex;
       }
-    }
 
-    .difficulty-dialog {
-      width: min(100%, 360px);
-      padding: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 22px;
-      background: linear-gradient(#f2fff2, #eaeae2);
-      color: #000;
-      text-align: center;
-      opacity:0.90;
-    }
-
-    .difficulty-dialog h2 {
-      margin: 0 0 8px;
-    }
-
-    .difficulty-dialog p {
-      margin: 0 0 20px;
-    }
-
-    .difficulty-options {
-      display: grid;
-      gap: 10px;
-    }
-
-    .difficulty-options button,
-    .difficulty-cancel {
-      width: 100%;
-      min-height: 44px;
-      cursor: pointer;
-    }
-
-    .difficulty-cancel {
-      margin-top: 12px;
-    }
-    
-    #easy {
-      background: rgba(64, 177, 56, 0.80);
-    }
-    
-    #normal {
-      background: rgba(194, 177, 26, 0.80);
-    }
-    
-    #hard {
-      background: rgba(174, 27, 6, 0.80);
-    }
-
-    #leisure {
-      background: rgba(177, 97, 246, 0.80);
-    }
-    
-    .toolbar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      width: min(100%, 320px);
-      margin: 20px auto;
-    }
-    
-    .toolbar a {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      height: 100px;
-      width: 100px;
-      padding: 18px 10px;
-      text-decoration: none;
-      text-align: center;
-      font-size: 20px;
-      line-height: 1.5;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 20px;
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.14),
-        inset 1px 1px 2px rgba(255, 255, 255, 0.20);
-      transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
-    }
-    
-    #noTnt {
-      background: rgba(174, 27, 6, 0.80);
-      color: #fff;
-    }
-    
-    #slowBear {
-      background: rgba(4, 157, 226, 0.80);
-      color: #fff;
-    }
-    
-    #dontDie {
-      background: rgba(234, 217, 6, 0.80);
-      color: #000;
-    }
-    
-    @media (hover: hover) and (pointer: fine) {
-      .toolbar a:hover {
-        transform: scale(1.03);
+      .difficulty-overlay.open .difficulty-dialog {
+        animation: difficultyPop 0.5s cubic-bezier(0.95, 1.05, 0.95, 1) both;
       }
-    }
-    
-    .toolbar a:active {
-      background: rgba(172, 204, 164, 0.95);
-      transform: scale(0.93);
-    }
-    
-    .toolCounts {
-      position: absolute;
-      top: 9px;
-      left: 10px;
-      background: rgba(255, 255, 255, 0.55);
-      color: #000;
-      padding: 4px 9px;
-      border-radius: 20px;
-      pointer-events: none;
-      z-index: 2;
-      width: 30px;
-      height: 20px;
-      font-size: 11px;
-    }
-  </style>
-</head>
-<body>
-<div class="container" id="container">
-  <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
-  <img class="topimg" src="https://biaogenet.qzz.io/images/favicon.png" alt="錶哥網小圖示"/>
-  <h3 class="title">錶哥網|biaogeNet</h3>
-</div>
-<div id="sideMenu" class="side-menu">
-  <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
-  <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
-  <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
- </div>
-<div class="content" id="content">
-  <h1>打地熊</h1>
-  <p>抓準時機，點擊冒出來的錶哥熊！</p>
-  <section class="stats">
-    <div class="stat"><span>目前分數</span><strong id="score">0</strong></div>
-    <div class="stat"><span>剩餘時間</span><strong id="time">?</strong></div>
-    <div class="stat"><span>最高紀錄</span><strong id="best">0</strong></div>
-  </section>
-  <div class="toolbar">
-    <a onclick="useTool(1)" id="noTnt">💣<br>去炸彈 <span id="noTntCount" class="toolCounts">1</span></a>
-    <a onclick="useTool(2)" id="slowBear">💤<br>慢速熊 <span id="slowBearCount" class="toolCounts">2</span></a>
-    <a onclick="useTool(3)" id="dontDie">🥇<br>免死牌 <span id="dontDieCount" class="toolCounts">1</span></a>
-  </div>
-  <section class="board" id="board">
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-      <button class="hole"><img class="bear" src="https://biaogenet.qzz.io/images/favicon.png" alt=""></button>
-    </section>
-  <button id="startBtn">開始遊戲</button>
-  <button id="stopBtn">停止遊戲</button>
-  <p id="message">按下「開始遊戲」即可挑戰！</p>
-  <p>每點中一隻錶哥熊即可獲得 1 分，<br>點到假的黑色錶哥熊則死亡。</p>
-</div>
 
-<div class="shield-pop" id="shieldPop" aria-hidden="true">🥇</div>
+      @keyframes difficultyPop {
+        0% {
+          transform: scale(0.95);
+        }
 
-<div class="difficulty-overlay" id="difficultyOverlay">
-  <div class="difficulty-dialog" role="dialog" aria-modal="true" aria-labelledby="difficultyTitle">
-    <h2 id="difficultyTitle">選擇遊戲難度</h2>
-    <p>請選擇錶哥熊出現的挑戰時間</p>
-    <div class="difficulty-options">
-      <button type="button" data-difficulty="1" id="easy">😀 簡單・30 秒</button>
-      <button type="button" data-difficulty="2" id="normal">🙂 普通・25 秒</button>
-      <button type="button" data-difficulty="3" id="hard">😐 困難・20 秒</button>
-      <button type="button" data-difficulty="0" id="leisure">😎 休閒・不限</button>
+        60% {
+          transform: scale(1.05);
+        }
+
+        80% {
+          transform: scale(0.95);
+        }
+
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .difficulty-dialog {
+        width: min(100%, 360px);
+        padding: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 22px;
+        background: linear-gradient(#f2fff2, #eaeae2);
+        color: #000;
+        text-align: center;
+        opacity: 0.9;
+      }
+
+      .difficulty-dialog h2 {
+        margin: 0 0 8px;
+      }
+
+      .difficulty-dialog p {
+        margin: 0 0 20px;
+      }
+
+      .difficulty-options {
+        display: grid;
+        gap: 10px;
+      }
+
+      .difficulty-options button,
+      .difficulty-cancel {
+        width: 100%;
+        min-height: 44px;
+        cursor: pointer;
+      }
+
+      .difficulty-cancel {
+        margin-top: 12px;
+      }
+
+      #easy {
+        background: rgba(64, 177, 56, 0.8);
+      }
+
+      #normal {
+        background: rgba(194, 177, 26, 0.8);
+      }
+
+      #hard {
+        background: rgba(174, 27, 6, 0.8);
+      }
+
+      #leisure {
+        background: rgba(177, 97, 246, 0.8);
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        width: min(100%, 320px);
+        margin: 20px auto;
+      }
+
+      .toolbar a {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 100px;
+        width: 100px;
+        padding: 18px 10px;
+        text-decoration: none;
+        text-align: center;
+        font-size: 20px;
+        line-height: 1.5;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 20px;
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.14),
+          inset 1px 1px 2px rgba(255, 255, 255, 0.2);
+        transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      #noTnt {
+        background: rgba(174, 27, 6, 0.8);
+        color: #fff;
+      }
+
+      #slowBear {
+        background: rgba(4, 157, 226, 0.8);
+        color: #fff;
+      }
+
+      #dontDie {
+        background: rgba(234, 217, 6, 0.8);
+        color: #000;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .toolbar a:hover {
+          transform: scale(1.03);
+        }
+      }
+
+      .toolbar a:active {
+        background: rgba(172, 204, 164, 0.95);
+        transform: scale(0.93);
+      }
+
+      .toolCounts {
+        position: absolute;
+        top: 9px;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.55);
+        color: #000;
+        padding: 4px 9px;
+        border-radius: 20px;
+        pointer-events: none;
+        z-index: 2;
+        width: 30px;
+        height: 20px;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
+      <img
+        class="topimg"
+        src="https://biaogenet.qzz.io/images/favicon.png"
+        alt="錶哥網小圖示"
+      />
+      <h3 class="title">錶哥網|biaogeNet</h3>
     </div>
-    <button type="button" class="difficulty-cancel" id="difficultyCancel">取消</button>
-  </div>
-</div>
-</body>
-      <script>
-        function OpenMenu() {
-          document.getElementById("sideMenu").classList.toggle("open");
-        }
-        function BackHome() {
-          window.location.href = "https://biaogenet.qzz.io";
-        }
-    </script>
-    <script>
-    const sideMenu = document.getElementById("sideMenu");
+    <div id="sideMenu" class="side-menu">
+      <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
+      <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
+      <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
+    </div>
+    <div class="content" id="content">
+      <h1>打地熊</h1>
+      <p>抓準時機，點擊冒出來的錶哥熊！</p>
+      <section class="stats">
+        <div class="stat">
+          <span>目前分數</span><strong id="score">0</strong>
+        </div>
+        <div class="stat">
+          <span>剩餘時間</span><strong id="time">?</strong>
+        </div>
+        <div class="stat">
+          <span>最高紀錄</span><strong id="best">0</strong>
+        </div>
+      </section>
+      <div class="toolbar">
+        <a onclick="useTool(1)" id="noTnt"
+          >💣<br />去炸彈 <span id="noTntCount" class="toolCounts">1</span></a
+        >
+        <a onclick="useTool(2)" id="slowBear"
+          >💤<br />慢速熊
+          <span id="slowBearCount" class="toolCounts">2</span></a
+        >
+        <a onclick="useTool(3)" id="dontDie"
+          >🥇<br />免死牌 <span id="dontDieCount" class="toolCounts">1</span></a
+        >
+      </div>
+      <section class="board" id="board">
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+        <button class="hole">
+          <img
+            class="bear"
+            src="https://biaogenet.qzz.io/images/favicon.png"
+            alt=""
+          />
+        </button>
+      </section>
+      <button id="startBtn">開始遊戲</button>
+      <button id="stopBtn">停止遊戲</button>
+      <p id="message">按下「開始遊戲」即可挑戰！</p>
+      <p>每點中一隻錶哥熊即可獲得 1 分，<br />點到假的黑色錶哥熊則死亡。</p>
+    </div>
 
-    fetch("https://biaogenet.qzz.io/menu.json")
-      .then(r => r.json())
-      .then(menu => {
-        sideMenu.innerHTML = "";
-        for (const [name, url] of Object.entries(menu)) {
-          const a = document.createElement("a");
-          a.href = url;
-          a.textContent = name;
-          sideMenu.appendChild(a);
-        }
-      })
-      .catch(err => {
-        // 若選單 JSON 暫時無法載入，保留 HTML 內建選單。
-        console.error("選單載入失敗，使用內建選單：", err);
-      });
-    </script>
-    <script>
-      const holes = [...document.querySelectorAll('.hole')];
-      const scoreEl = document.getElementById('score');
-      const timeEl = document.getElementById('time');
-      const bestEl = document.getElementById('best');
-      const messageEl = document.getElementById('message');
-      const startBtn = document.getElementById('startBtn');
-      const stopBtn = document.getElementById('stopBtn');
-      const difficultyOverlay = document.getElementById('difficultyOverlay');
-      const shieldPop = document.getElementById('shieldPop');
-      const difficultyCancel = document.getElementById('difficultyCancel');
-      const difficultyButtons = [...difficultyOverlay.querySelectorAll('[data-difficulty]')];
-      const biaogeHit = new Audio("https://biaogenet.qzz.io/sounds/biaogeHit.wav");
-      const biaogeOver = new Audio("https://biaogenet.qzz.io/sounds/ReingGameOver.wav");
-      const hitSays = [
-        "夭壽！被打中了！啊啊啊！",
-        "熊！！！",
-        "啊！打熊囉！",
-        "@#&$#",
-        "別打了！",
-        "我的熊命啊！",
-        "啊！我不要變成熊肉！",
-        "哎唷喂呀！",
-        "猴友！很痛欸！",
-        "哇咧！",
-        "痛死熊了啦！",
-        "是在哈囉？",
-        "你給我記住！",
-        "啊不然你來當熊啊！",
-        "我只是路過欸！",
-        "歸剛欸！"
+    <div class="shield-pop" id="shieldPop" aria-hidden="true">🥇</div>
+
+    <div class="difficulty-overlay" id="difficultyOverlay">
+      <div
+        class="difficulty-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="difficultyTitle"
+      >
+        <h2 id="difficultyTitle">選擇遊戲難度</h2>
+        <p>請選擇錶哥熊出現的挑戰時間</p>
+        <div class="difficulty-options">
+          <button type="button" data-difficulty="1" id="easy">
+            😀 簡單・30 秒
+          </button>
+          <button type="button" data-difficulty="2" id="normal">
+            🙂 普通・25 秒
+          </button>
+          <button type="button" data-difficulty="3" id="hard">
+            😐 困難・20 秒
+          </button>
+          <button type="button" data-difficulty="0" id="leisure">
+            😎 休閒・不限
+          </button>
+        </div>
+        <button type="button" class="difficulty-cancel" id="difficultyCancel">
+          取消
+        </button>
+      </div>
+    </div>
+  </body>
+  <script src="https://biaogenet.qzz.io/scripts/biaogenet.js" defer></script>
+  <script>
+    const holes = [...document.querySelectorAll(".hole")];
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const bestEl = document.getElementById("best");
+    const messageEl = document.getElementById("message");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const difficultyOverlay = document.getElementById("difficultyOverlay");
+    const shieldPop = document.getElementById("shieldPop");
+    const difficultyCancel = document.getElementById("difficultyCancel");
+    const difficultyButtons = [
+      ...difficultyOverlay.querySelectorAll("[data-difficulty]")
     ];
-      
-      let score = 0;
-      let timeLeft = "?";
-      let best = Number(localStorage.getItem('biaogeWhackBest') || 0);
-      let activeHole = -1;
-      let activeIsFake = false;
-      let playing = false;
-      let countdown = null;
-      let popTimer = null;
-      let roundToken = 0;
-      let currentDifficulty = null;
-      let noTntCount = 1;
-      let slowBearCount = 1;
-      let dontDieCount = 0;
-      let noTntActive = false;
-      let slowBearActive = false;
-      let noTntTimer = null;
-      let slowBearTimer = null;
-      let currentBearDuration = 0;
-    
-      const difficultySettings = {
-        "1": {
-          time: 30,
-          duration: 1050,
-          gap: 400,
-          minDuration: 650
-        },
-        "2": {
-          time: 25,
-          duration: 760,
-          gap: 230,
-          minDuration: 480
-        },
-        "3": {
-          time: 20,
-          duration: 550,
-          gap: 90,
-          minDuration: 400
-        },
-        "0": {
-          time: NaN,
-          duration: 760,
-          gap: 230,
-          minDuration: 480
-        }
-      };
-    
-      bestEl.textContent = best;
-      updateToolCounts();
-      biaogeHit.preload = "auto";
-      biaogeHit.load();
-      biaogeOver.preload = "auto";
-      biaogeOver.load();
-      
-      function showShieldAnimation() {
-        shieldPop.classList.remove('play');
-        // 重新觸發動畫，確保每次免死牌生效都會播放。
-        void shieldPop.offsetWidth;
-        shieldPop.classList.add('play');
-      }
+    const biaogeHit = new Audio(
+      "https://biaogenet.qzz.io/sounds/biaogeHit.wav"
+    );
+    const biaogeOver = new Audio(
+      "https://biaogenet.qzz.io/sounds/ReingGameOver.wav"
+    );
+    const hitSays = [
+      "夭壽！被打中了！啊啊啊！",
+      "熊！！！",
+      "啊！打熊囉！",
+      "@#&$#",
+      "別打了！",
+      "我的熊命啊！",
+      "啊！我不要變成熊肉！",
+      "哎唷喂呀！",
+      "猴友！很痛欸！",
+      "哇咧！",
+      "痛死熊了啦！",
+      "是在哈囉？",
+      "你給我記住！",
+      "啊不然你來當熊啊！",
+      "我只是路過欸！",
+      "歸剛欸！"
+    ];
 
-      function updateToolCounts() {
-        document.getElementById('noTntCount').textContent = noTntCount;
-        document.getElementById('slowBearCount').textContent = slowBearCount;
-        document.getElementById('dontDieCount').textContent = dontDieCount;
-        document.getElementById('noTnt').setAttribute('aria-label', `去炸彈，剩餘 ${noTntCount} 個`);
-        document.getElementById('slowBear').setAttribute('aria-label', `慢速熊，剩餘 ${slowBearCount} 個`);
-        document.getElementById('dontDie').setAttribute('aria-label', `免死牌，剩餘 ${dontDieCount} 個`);
-      }
+    let score = 0;
+    let timeLeft = "?";
+    let best = Number(localStorage.getItem("biaogeWhackBest") || 0);
+    let activeHole = -1;
+    let activeIsFake = false;
+    let playing = false;
+    let countdown = null;
+    let popTimer = null;
+    let roundToken = 0;
+    let currentDifficulty = null;
+    let noTntCount = 1;
+    let slowBearCount = 1;
+    let dontDieCount = 0;
+    let noTntActive = false;
+    let slowBearActive = false;
+    let noTntTimer = null;
+    let slowBearTimer = null;
+    let currentBearDuration = 0;
 
-      function clearTimers() {
-        clearInterval(countdown);
-        clearTimeout(popTimer);
-        countdown = null;
-        popTimer = null;
+    const difficultySettings = {
+      1: {
+        time: 30,
+        duration: 1050,
+        gap: 400,
+        minDuration: 650
+      },
+      2: {
+        time: 25,
+        duration: 760,
+        gap: 230,
+        minDuration: 480
+      },
+      3: {
+        time: 20,
+        duration: 550,
+        gap: 90,
+        minDuration: 400
+      },
+      0: {
+        time: NaN,
+        duration: 760,
+        gap: 230,
+        minDuration: 480
       }
-    
-      function hideAll() {
-        holes.forEach(hole => hole.classList.remove('up', 'hit', 'fake'));
-        activeHole = -1;
-        activeIsFake = false;
-      }
-    
-      function updateScore() {
-        scoreEl.textContent = score;
-    
-        if (score > best) {
-          best = score;
-          bestEl.textContent = best;
-      updateToolCounts();
-    
-          try {
-            localStorage.setItem('biaogeWhackBest', String(best));
-          } catch (_) {}
-        }
-      }
-    
-      function showBear(token) {
-        if (!playing || token !== roundToken) return;
-    
-        hideAll();
-    
-        const next = Math.floor(Math.random() * holes.length);
-        activeHole = next;
-        activeIsFake = Math.random() < 0.20;
-        if (activeIsFake) holes[next].classList.add('fake');
-        holes[next].classList.add('up');
-    
-        const settings = difficultySettings[currentDifficulty];
+    };
 
-        const duration = Math.max(
-          settings.minDuration,
-          settings.duration - Math.floor(score / 4) * 45
-        );
-    
-        popTimer = setTimeout(() => {
-          if (token !== roundToken || !playing) return;
-    
-          hideAll();
-    
-          popTimer = setTimeout(() => {
-            showBear(token);
-          }, settings.gap);
-        }, duration);
-      }
-    
-      function endGame(reason = 'time') {
-        playing = false;
-        roundToken++;
-        clearTimers();
-        clearTimeout(noTntTimer);
-        clearTimeout(slowBearTimer);
-        noTntTimer = slowBearTimer = null;
-        noTntActive = slowBearActive = false;
-        hideAll();
-        noTntCount = 1;
-        slowBearCount = 2;
-        dontDieCount = 1;
-        noTntActive = false;
-        slowBearActive = false;
-        noTntTimer = null;
-        slowBearTimer = null;
-        currentBearDuration = 0;
+    bestEl.textContent = best;
+    updateToolCounts();
+    biaogeHit.preload = "auto";
+    biaogeHit.load();
+    biaogeOver.preload = "auto";
+    biaogeOver.load();
+
+    function showShieldAnimation() {
+      shieldPop.classList.remove("play");
+      // 重新觸發動畫，確保每次免死牌生效都會播放。
+      void shieldPop.offsetWidth;
+      shieldPop.classList.add("play");
+    }
+
+    function updateToolCounts() {
+      document.getElementById("noTntCount").textContent = noTntCount;
+      document.getElementById("slowBearCount").textContent = slowBearCount;
+      document.getElementById("dontDieCount").textContent = dontDieCount;
+      document
+        .getElementById("noTnt")
+        .setAttribute("aria-label", `去炸彈，剩餘 ${noTntCount} 個`);
+      document
+        .getElementById("slowBear")
+        .setAttribute("aria-label", `慢速熊，剩餘 ${slowBearCount} 個`);
+      document
+        .getElementById("dontDie")
+        .setAttribute("aria-label", `免死牌，剩餘 ${dontDieCount} 個`);
+    }
+
+    function clearTimers() {
+      clearInterval(countdown);
+      clearTimeout(popTimer);
+      countdown = null;
+      popTimer = null;
+    }
+
+    function hideAll() {
+      holes.forEach(hole => hole.classList.remove("up", "hit", "fake"));
+      activeHole = -1;
+      activeIsFake = false;
+    }
+
+    function updateScore() {
+      scoreEl.textContent = score;
+
+      if (score > best) {
+        best = score;
+        bestEl.textContent = best;
         updateToolCounts();
-        startBtn.disabled = false;
-        startBtn.textContent = '再玩一次';
 
-        if (reason === 'fake') {
-          score = 0;
-          scoreEl.textContent = score;
-          messageEl.textContent = `踩到假熊陷阱！遊戲立即結束，分數清零！最高紀錄：${best} 分。`;
-        } else {
-          messageEl.textContent = `熊~時間到！你獲得 ${score} 分，最高紀錄 ${best} 分。`;
-        }
+        try {
+          localStorage.setItem("biaogeWhackBest", String(best));
+        } catch (_) {}
       }
+    }
 
-      function startGame() {
-        difficultyOverlay.classList.add('open');
-      }
-    
-      function beginGame(result) {
-        clearTimers();
-        roundToken++;
-        currentDifficulty = result;
+    function showBear(token) {
+      if (!playing || token !== roundToken) return;
+
+      hideAll();
+
+      const next = Math.floor(Math.random() * holes.length);
+      activeHole = next;
+      activeIsFake = Math.random() < 0.2;
+      if (activeIsFake) holes[next].classList.add("fake");
+      holes[next].classList.add("up");
+
+      const settings = difficultySettings[currentDifficulty];
+
+      const duration = Math.max(
+        settings.minDuration,
+        settings.duration - Math.floor(score / 4) * 45
+      );
+
+      popTimer = setTimeout(() => {
+        if (token !== roundToken || !playing) return;
+
+        hideAll();
+
+        popTimer = setTimeout(() => {
+          showBear(token);
+        }, settings.gap);
+      }, duration);
+    }
+
+    function endGame(reason = "time") {
+      playing = false;
+      roundToken++;
+      clearTimers();
+      clearTimeout(noTntTimer);
+      clearTimeout(slowBearTimer);
+      noTntTimer = slowBearTimer = null;
+      noTntActive = slowBearActive = false;
+      hideAll();
+      noTntCount = 1;
+      slowBearCount = 2;
+      dontDieCount = 1;
+      noTntActive = false;
+      slowBearActive = false;
+      noTntTimer = null;
+      slowBearTimer = null;
+      currentBearDuration = 0;
+      updateToolCounts();
+      startBtn.disabled = false;
+      startBtn.textContent = "再玩一次";
+
+      if (reason === "fake") {
         score = 0;
-        timeLeft = difficultySettings[result].time;
-        clearTimeout(noTntTimer);
-        clearTimeout(slowBearTimer);
-        noTntTimer = slowBearTimer = null;
-        noTntActive = false;
-        slowBearActive = false;
-        playing = true;
-        updateScore();
+        scoreEl.textContent = score;
+        messageEl.textContent = `踩到假熊陷阱！遊戲立即結束，分數清零！最高紀錄：${best} 分。`;
+      } else {
+        messageEl.textContent = `熊~時間到！你獲得 ${score} 分，最高紀錄 ${best} 分。`;
+      }
+    }
+
+    function startGame() {
+      difficultyOverlay.classList.add("open");
+    }
+
+    function beginGame(result) {
+      clearTimers();
+      roundToken++;
+      currentDifficulty = result;
+      score = 0;
+      timeLeft = difficultySettings[result].time;
+      clearTimeout(noTntTimer);
+      clearTimeout(slowBearTimer);
+      noTntTimer = slowBearTimer = null;
+      noTntActive = false;
+      slowBearActive = false;
+      playing = true;
+      updateScore();
+      if (Number.isNaN(timeLeft)) timeEl.textContent = "∞";
+      else timeEl.textContent = timeLeft;
+      startBtn.disabled = true;
+      startBtn.textContent = "遊戲進行中";
+      messageEl.textContent = "錶哥熊出現了！快點擊！";
+      const token = roundToken;
+      showBear(token);
+
+      countdown = setInterval(() => {
+        if (!playing || token !== roundToken) return;
+
+        timeLeft--;
+
         if (Number.isNaN(timeLeft)) timeEl.textContent = "∞";
         else timeEl.textContent = timeLeft;
-        startBtn.disabled = true;
-        startBtn.textContent = '遊戲進行中';
-        messageEl.textContent = '錶哥熊出現了！快點擊！';    
-        const token = roundToken;
-        showBear(token);
-    
-        countdown = setInterval(() => {
-          if (!playing || token !== roundToken) return;
-    
-          timeLeft--;
-    
-          if (Number.isNaN(timeLeft)) timeEl.textContent = "∞";
-          else timeEl.textContent = timeLeft;
-    
-          if (timeLeft <= 0) endGame();
-        }, 1000);
+
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function resetGame() {
+      roundToken++;
+      clearTimers();
+      playing = false;
+      score = 0;
+      timeLeft = "?";
+      currentDifficulty = null;
+      updateScore();
+      timeEl.textContent = timeLeft;
+      hideAll();
+      startBtn.disabled = false;
+      startBtn.textContent = "開始遊戲";
+      messageEl.textContent = "已重新準備好，按下「開始遊戲」吧！";
+      noTntCount = 1;
+      slowBearCount = 2;
+      dontDieCount = 1;
+      noTntActive = false;
+      slowBearActive = false;
+      noTntTimer = null;
+      slowBearTimer = null;
+      currentBearDuration = 0;
+      updateToolCounts();
+    }
+
+    function useTool(toolId) {
+      if (!playing) {
+        messageEl.textContent = "熊~請先開始遊戲，再使用道具！";
+        return;
       }
-    
-      function resetGame() {
-        roundToken++;
-        clearTimers();
-        playing = false;
-        score = 0;
-        timeLeft = "?";
-        currentDifficulty = null;
-        updateScore();
-        timeEl.textContent = timeLeft;
-        hideAll();
-        startBtn.disabled = false;
-        startBtn.textContent = '開始遊戲';
-        messageEl.textContent = '已重新準備好，按下「開始遊戲」吧！';
-        noTntCount = 1;
-        slowBearCount = 2;
-        dontDieCount = 1;
-        noTntActive = false;
-        slowBearActive = false;
-        noTntTimer = null;
-        slowBearTimer = null;
-        currentBearDuration = 0;
-        updateToolCounts();
-      }
-      
-      function useTool(toolId) {
-        if (!playing) {
-          messageEl.textContent = '熊~請先開始遊戲，再使用道具！';
-          return;
-        }
 
-        switch (toolId) {
-          case 1:
-            if (noTntCount > 0 && !noTntActive) {
-              noTntCount--;
-              noTntActive = true;
-              clearTimeout(noTntTimer);
-              noTntTimer = setTimeout(() => {
-                noTntActive = false;
-                noTntTimer = null;
-                if (playing) messageEl.textContent = '去炸彈效果結束！';
-              }, 5000);
+      switch (toolId) {
+        case 1:
+          if (noTntCount > 0 && !noTntActive) {
+            noTntCount--;
+            noTntActive = true;
+            clearTimeout(noTntTimer);
+            noTntTimer = setTimeout(() => {
+              noTntActive = false;
+              noTntTimer = null;
+              if (playing) messageEl.textContent = "去炸彈效果結束！";
+            }, 5000);
 
-              // 若使用時眼前已經是炸彈熊，立即轉成一般熊。
-              if (activeHole !== -1 && activeIsFake) {
-                activeIsFake = false;
-                holes[activeHole].classList.remove('fake');
-              }
-
-              updateToolCounts();
-              messageEl.textContent = '去炸彈已啟動！5 秒內的炸彈熊都會變成一般熊。';
-            } else if (noTntActive) {
-              messageEl.textContent = '去炸彈效果已經啟動，剩餘時間內炸彈熊都會變成一般熊！';
-            } else {
-              messageEl.textContent = '熊~去炸彈道具數量不足！';
+            // 若使用時眼前已經是炸彈熊，立即轉成一般熊。
+            if (activeHole !== -1 && activeIsFake) {
+              activeIsFake = false;
+              holes[activeHole].classList.remove("fake");
             }
-            break;
-          case 2:
-            if (slowBearCount > 0 && !slowBearActive) {
-              slowBearCount--;
-              slowBearActive = true;
-              clearTimeout(slowBearTimer);
-              slowBearTimer = setTimeout(() => {
-                slowBearActive = false;
-                slowBearTimer = null;
-                if (playing) messageEl.textContent = '慢速熊效果結束！';
-              }, 5000);
 
-              // 若目前已有熊露臉，立即延長牠的停留時間。
-              if (activeHole !== -1 && playing) {
-                clearTimeout(popTimer);
-                const token = roundToken;
-                const settings = difficultySettings[currentDifficulty];
-                popTimer = setTimeout(() => {
-                  if (token !== roundToken || !playing) return;
-                  hideAll();
-                  popTimer = setTimeout(() => showBear(token), settings.gap);
-                }, currentBearDuration * 2);
-              }
+            updateToolCounts();
+            messageEl.textContent =
+              "去炸彈已啟動！5 秒內的炸彈熊都會變成一般熊。";
+          } else if (noTntActive) {
+            messageEl.textContent =
+              "去炸彈效果已經啟動，剩餘時間內炸彈熊都會變成一般熊！";
+          } else {
+            messageEl.textContent = "熊~去炸彈道具數量不足！";
+          }
+          break;
+        case 2:
+          if (slowBearCount > 0 && !slowBearActive) {
+            slowBearCount--;
+            slowBearActive = true;
+            clearTimeout(slowBearTimer);
+            slowBearTimer = setTimeout(() => {
+              slowBearActive = false;
+              slowBearTimer = null;
+              if (playing) messageEl.textContent = "慢速熊效果結束！";
+            }, 5000);
 
-              updateToolCounts();
-              messageEl.textContent = '慢速熊已啟動！接下來 5 秒內的熊露臉時間加倍。';
-            } else if (slowBearActive) {
-              messageEl.textContent = '慢速熊效果已經啟動，剩餘時間內的熊露臉時間都會加倍！';
-            } else {
-              messageEl.textContent = '熊~慢速熊道具數量不足！';
-            }
-            break;
-          case 3:
-            messageEl.textContent = `免死牌無法手動使用，目前有 ${dontDieCount} 個；遇到假熊時會自動生效。`;
-            break;
-          default:
-            messageEl.textContent = '熊~錯誤：未知道具！';
-        }
-      }
-    
-    holes.forEach((hole, index) => {
-        hole.addEventListener('click', () => {
-            if (!playing || index !== activeHole || hole.classList.contains('hit')) return;
-            
-            let savedByShield = false;
-
-            if (activeIsFake) {
-                if (noTntActive) {
-                    noTntActive = false;
-                    savedByShield = true;
-                    updateToolCounts();
-                    messageEl.textContent = "去炸彈生效！假熊安全解除，沒有扣分！";
-                } else if (dontDieCount > 0) {
-                    dontDieCount--;
-                    savedByShield = true;
-                    updateToolCounts();
-                    showShieldAnimation();
-                    messageEl.textContent = "免死牌救了你一命";
-                } else {
-                    biaogeOver.currentTime = 0;
-                    biaogeOver.play().catch(error => {
-                        console.warn("結束音效無法播放：", error);
-                    });
-                    endGame('fake');
-                    return;
-                }
-            }
-    
-            clearTimeout(popTimer);
-            hole.classList.add('hit');
-            
-            if (!savedByShield) {
-                biaogeHit.currentTime = 0;
-                biaogeHit.play().catch(error => {
-                    console.warn("受傷音效無法播放：", error);
-                });
-
-                score++;
-                updateScore();
-                messageEl.textContent =
-                    hitSays[Math.floor(Math.random() * hitSays.length)];
-            }
-    
-            activeHole = -1;
-            const token = roundToken;
-            const gap = difficultySettings[currentDifficulty].gap;
-    
-            popTimer = setTimeout(() => {
-                if (!playing || token !== roundToken) return;
+            // 若目前已有熊露臉，立即延長牠的停留時間。
+            if (activeHole !== -1 && playing) {
+              clearTimeout(popTimer);
+              const token = roundToken;
+              const settings = difficultySettings[currentDifficulty];
+              popTimer = setTimeout(() => {
+                if (token !== roundToken || !playing) return;
                 hideAll();
-                showBear(token);
-            }, gap);
-        });
-    });
-    
-      difficultyButtons.forEach(button => {
-        button.addEventListener('click', () => {
-          const difficulty = button.dataset.difficulty;
-    
-          difficultyOverlay.classList.remove('open');
-          beginGame(difficulty);
-        });
-      });
-    
-      difficultyCancel.addEventListener('click', () => {
-        difficultyOverlay.classList.remove('open');
-      });
-    
-      difficultyOverlay.addEventListener('click', event => {
-        if (event.target === difficultyOverlay) {
-          difficultyOverlay.classList.remove('open');
+                popTimer = setTimeout(() => showBear(token), settings.gap);
+              }, currentBearDuration * 2);
+            }
+
+            updateToolCounts();
+            messageEl.textContent =
+              "慢速熊已啟動！接下來 5 秒內的熊露臉時間加倍。";
+          } else if (slowBearActive) {
+            messageEl.textContent =
+              "慢速熊效果已經啟動，剩餘時間內的熊露臉時間都會加倍！";
+          } else {
+            messageEl.textContent = "熊~慢速熊道具數量不足！";
+          }
+          break;
+        case 3:
+          messageEl.textContent = `免死牌無法手動使用，目前有 ${dontDieCount} 個；遇到假熊時會自動生效。`;
+          break;
+        default:
+          messageEl.textContent = "熊~錯誤：未知道具！";
+      }
+    }
+
+    holes.forEach((hole, index) => {
+      hole.addEventListener("click", () => {
+        if (!playing || index !== activeHole || hole.classList.contains("hit"))
+          return;
+
+        let savedByShield = false;
+
+        if (activeIsFake) {
+          if (noTntActive) {
+            noTntActive = false;
+            savedByShield = true;
+            updateToolCounts();
+            messageEl.textContent = "去炸彈生效！假熊安全解除，沒有扣分！";
+          } else if (dontDieCount > 0) {
+            dontDieCount--;
+            savedByShield = true;
+            updateToolCounts();
+            showShieldAnimation();
+            messageEl.textContent = "免死牌救了你一命";
+          } else {
+            biaogeOver.currentTime = 0;
+            biaogeOver.play().catch(error => {
+              console.warn("結束音效無法播放：", error);
+            });
+            endGame("fake");
+            return;
+          }
         }
+
+        clearTimeout(popTimer);
+        hole.classList.add("hit");
+
+        if (!savedByShield) {
+          biaogeHit.currentTime = 0;
+          biaogeHit.play().catch(error => {
+            console.warn("受傷音效無法播放：", error);
+          });
+
+          score++;
+          updateScore();
+          messageEl.textContent =
+            hitSays[Math.floor(Math.random() * hitSays.length)];
+        }
+
+        activeHole = -1;
+        const token = roundToken;
+        const gap = difficultySettings[currentDifficulty].gap;
+
+        popTimer = setTimeout(() => {
+          if (!playing || token !== roundToken) return;
+          hideAll();
+          showBear(token);
+        }, gap);
       });
-    
-      startBtn.addEventListener('click', startGame);
-      stopBtn.addEventListener('click', resetGame);
-    
-    </script>
+    });
+
+    difficultyButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const difficulty = button.dataset.difficulty;
+
+        difficultyOverlay.classList.remove("open");
+        beginGame(difficulty);
+      });
+    });
+
+    difficultyCancel.addEventListener("click", () => {
+      difficultyOverlay.classList.remove("open");
+    });
+
+    difficultyOverlay.addEventListener("click", event => {
+      if (event.target === difficultyOverlay) {
+        difficultyOverlay.classList.remove("open");
+      }
+    });
+
+    startBtn.addEventListener("click", startGame);
+    stopBtn.addEventListener("click", resetGame);
+  </script>
 </html>
