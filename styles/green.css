@@ -21,12 +21,32 @@
   unicode-range: U+E000-E001;
 }
 
+html {
+  min-height: 100%;
+  background: var(--bg2);
+}
+
 body {
   font-family: "BiaogeSymbols", sans-serif;
   font-weight: bold;
   font-synthesis: none;
   color: var(--text);
-  background: linear-gradient(var(--bg1), var(--bg2));
+  min-height: 100vh;
+  margin: 0;
+  background: transparent;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -2px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--bg1),
+    var(--bg2)
+  );
 }
 
 a {
@@ -35,14 +55,6 @@ a {
 
 a:visited {
   color: #009688;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
 }
 
 * {
