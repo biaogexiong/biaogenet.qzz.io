@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="錶哥網的帳號管理頁1.0" />
+    <title>帳號|biaogeNet</title>
+    <link
+      rel="icon"
+      href="https://biaogenet.qzz.io/images/favicon.png"
+      type="image/png"
+    />
+    <link rel="stylesheet" href="https://biaogenet.qzz.io/styles/green.css" />
+    <style>
+      :root {
+        color: #17331f;
+        background: #f2fff2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 18px;
+      }
+      main {
+        width: min(100%, 760px);
+        margin: 3vh auto;
+        background: #ffffffdf;
+        border: 1px solid #ccebd2;
+        border-radius: 24px;
+        padding: 24px;
+        box-shadow: 0 14px 45px #17652a18;
+      }
+      h1 {
+        margin: 0 0 5px;
+        font-size: 25px;
+      }
+      .sub {
+        color: #64806a;
+        margin: 0 0 20px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+      .tabs button {
+        flex: 1;
+        min-width: 120px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        border-radius: 13px;
+        padding: 12px 14px;
+      }
+      button {
+        border: 0;
+        background: #22b14c;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: #e7f6ea;
+        color: #17652a;
+      }
+      button.danger {
+        background: #ffe8e6;
+        color: #a1261d;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #c9dfce;
+        background: white;
+        outline-color: #22b14c;
+      }
+      .field {
+        display: grid;
+        gap: 8px;
+        margin: 13px 0;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+      .note {
+        font-size: 13px;
+        color: #64806a;
+        line-height: 1.6;
+      }
+      .status {
+        min-height: 24px;
+        margin-top: 12px;
+        color: #17652a;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .card {
+        background: #f1faf2;
+        border: 1px solid #d8efdc;
+        border-radius: 17px;
+        padding: 16px;
+        margin: 14px 0;
+      }
+      .codebox {
+        text-align: center;
+        padding: 16px;
+        background: #effaf1;
+        border: 1px dashed #22b14c;
+        border-radius: 16px;
+        margin: 15px 0;
+      }
+      .code {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: 4px;
+        overflow-wrap: anywhere;
+      }
+      .avatar-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .avatar-choice {
+        font-size: 26px;
+        background: white;
+        color: inherit;
+        border: 1px solid #d4e8d8;
+        padding: 8px;
+        min-width: 50px;
+      }
+      .avatar-choice.selected {
+        border: 2px solid #22b14c;
+        background: #e7f6ea;
+      }
+      .profile-head {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .avatar-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #e7f6ea;
+        display: grid;
+        place-items: center;
+        font-size: 38px;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .row > * {
+        min-width: 0;
+      }
+      .token {
+        font-family: monospace;
+        overflow-wrap: anywhere;
+        background: #fff;
+        padding: 10px;
+        border-radius: 10px;
+      }
+      .item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #d8efdc;
+      }
+      .item:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: 540px) {
+        body {
+          padding: 10px;
+        }
+        main {
+          padding: 17px;
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .profile-head {
+          align-items: flex-start;
+        }
+        .code {
+          font-size: 25px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="container">
+      <div class="menu-btn" onclick="OpenMenu()" id="menu-btn">☰</div>
+      <img
+        class="topimg"
+        src="https://biaogenet.qzz.io/images/favicon.png"
+        alt="錶哥網小圖示"
+      />
+      <h3 class="title">錶哥網|biaogeNet</h3>
+    </div>
+    <div id="sideMenu" class="side-menu">
+      <a href="https://biaogenet.qzz.io">錶哥網首頁</a>
+      <a href="https://biaogenet.qzz.io/tools/coin.html">投硬幣</a>
+      <a href="https://biaogenet.qzz.io/other/pp.html">隱私權政策</a>
+    </div>
+    <div class="content" id="content">
+      <main>
+        <h1>🐻 錶哥網帳號中心</h1>
+        <p class="sub">v2.0｜個人資料、頭像與第三方資料管理</p>
+        <div id="authArea">
+          <div class="tabs">
+            <button id="loginTab" class="secondary">登入帳號</button
+            ><button id="registerTab">建立帳號</button>
+          </div>
+          <section id="loginPanel" class="panel active">
+            <div class="field">
+              <label for="loginCode">6 位登入代碼</label
+              ><input
+                id="loginCode"
+                maxlength="6"
+                autocomplete="off"
+                autocapitalize="characters"
+                placeholder="例如：A0B8C6"
+              />
+            </div>
+            <button id="loginBtn" style="width: 100%">登入</button>
+          </section>
+          <section id="registerPanel" class="panel">
+            <p>建立帳號後會取得一組專屬代碼，請保存好。</p>
+            <button id="registerBtn" style="width: 100%">建立帳號</button>
+            <div id="newCodeArea" class="codebox hidden">
+              <div class="note">專屬登入代碼（只顯示一次）</div>
+              <div id="newCode" class="code"></div>
+              <button
+                id="copyCodeBtn"
+                class="secondary"
+                style="margin-top: 10px"
+              >
+                複製代碼
+              </button>
+            </div>
+          </section>
+        </div>
+        <section id="accountArea" class="hidden">
+          <div class="card">
+            <div class="profile-head">
+              <div id="avatarPreview" class="avatar-preview">🐻</div>
+              <div>
+                <strong id="welcome">帳號資料</strong>
+                <p class="note">修改暱稱與頭像</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="nickname">暱稱（1～20 字）</label
+              ><input id="nickname" maxlength="20" placeholder="錶哥網使用者" />
+            </div>
+            <div class="field">
+              <label>選擇頭像</label>
+              <div id="avatarGrid" class="avatar-grid"></div>
+            </div>
+            <div class="field">
+              <label for="avatarUrl">或使用 HTTPS 頭像圖片網址</label
+              ><input
+                id="avatarUrl"
+                placeholder="https://example.com/avatar.png"
+              />
+            </div>
+            <button id="saveProfile" style="width: 100%">儲存個人資料</button>
+          </div>
+          <div class="card">
+            <h2>第三方應用授權</h2>
+            <p class="note">
+              為其他錶哥網工具建立 API Token。Token
+              僅顯示一次，請勿放在公開前端程式碼或 GitHub。
+            </p>
+            <div class="grid2">
+              <div class="field">
+                <label for="appName">應用名稱</label
+                ><input
+                  id="appName"
+                  maxlength="40"
+                  placeholder="例如：錶哥網遊戲"
+                />
+              </div>
+              <div class="field">
+                <label for="appId">App ID（英文小寫）</label
+                ><input id="appId" maxlength="40" placeholder="biaoge-game" />
+              </div>
+            </div>
+            <label class="row"
+              ><input
+                id="allowWrite"
+                type="checkbox"
+                style="width: auto"
+              />允許讀取及寫入（不勾選則唯讀）</label
+            >
+            <button
+              id="createIntegration"
+              style="width: 100%; margin-top: 12px"
+            >
+              新增第三方授權
+            </button>
+            <div id="tokenResult" class="codebox hidden">
+              <p class="note">此 Token 只顯示一次，請立即保存。</p>
+              <div id="newToken" class="token"></div>
+              <button id="copyToken" class="secondary" style="margin-top: 10px">
+                複製 Token
+              </button>
+            </div>
+            <div id="integrationsList"></div>
+          </div>
+          <div class="card">
+            <h2>第三方資料管理</h2>
+            <p class="note">
+              查看某個 App 已保存的資料，或刪除不再需要的資料項目。
+            </p>
+            <div class="field">
+              <label for="dataAppId">App ID</label
+              ><input id="dataAppId" placeholder="biaoge-game" />
+            </div>
+            <button id="loadData" style="width: 100%">載入第三方資料</button>
+            <div id="dataList"></div>
+          </div>
+          <button id="logoutBtn" class="secondary" style="width: 100%">
+            登出
+          </button>
+        </section>
+        <div id="status" class="status" role="status"></div>
+        <p class="note">
+          帳號代碼是登入憑證。第三方 Token 可隨時撤銷，請妥善保管。
+        </p>
+      </main>
+    </div>
+  </body>
+  <script>
+    function OpenMenu() {
+      document.getElementById("sideMenu").classList.toggle("open");
+    }
+  </script>
+  <script>
+    const sideMenu = document.getElementById("sideMenu");
+    fetch("https://biaogenet.qzz.io/menu.json")
+      .then(r => r.json())
+      .then(menu => {
+        sideMenu.innerHTML = "";
+        for (const [name, url] of Object.entries(menu)) {
+          const a = document.createElement("a");
+          a.href = url;
+          a.textContent = name;
+          sideMenu.appendChild(a);
+        }
+      })
+      .catch(err => {
+        console.error("選單載入失敗，使用內建選單：", err);
+      });
+  </script>
+  <script>
+    const API = "https://api.biaogenet.qzz.io";
+    const $ = id => document.getElementById(id);
+    const AVATARS = [
+      "🐻",
+      "🐼",
+      "🐨",
+      "🐯",
+      "🐸",
+      "🐰",
+      "🦊",
+      "🐱",
+      "🐶",
+      "🐵",
+      "🐧",
+      "🐣",
+      "🌱",
+      "🍀",
+      "⭐"
+    ];
+    let selectedAvatar = "🐻",
+      integrations = [];
+    function status(msg, error = false) {
+      $("status").textContent = msg;
+      $("status").style.color = error ? "#b42318" : "#17652a";
+    }
+    async function api(path, options = {}) {
+      const response = await fetch(API + path, {
+        ...options,
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        }
+      });
+      const data = await response
+        .json()
+        .catch(() => ({ error: "伺服器回應格式錯誤" }));
+      if (!response.ok) throw new Error(data.error || "操作失敗");
+      return data;
+    }
+    function showTab(tab) {
+      $("loginPanel").classList.toggle("active", tab === "login");
+      $("registerPanel").classList.toggle("active", tab === "register");
+      $("loginTab").classList.toggle("secondary", tab !== "login");
+      $("registerTab").classList.toggle("secondary", tab !== "register");
+      status("");
+    }
+    $("loginTab").onclick = () => showTab("login");
+    $("registerTab").onclick = () => showTab("register");
+    $("loginCode").addEventListener(
+      "input",
+      e =>
+        (e.target.value = e.target.value
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "")
+          .slice(0, 6))
+    );
+    function renderAvatar() {
+      const preview = $("avatarPreview");
+      if (selectedAvatar.startsWith("https://"))
+        preview.innerHTML =
+          '<img alt="使用者頭像" src="' +
+          selectedAvatar.replace(/&/g, "&amp;").replace(/"/g, "&quot;") +
+          '">';
+      else preview.textContent = selectedAvatar;
+      $("avatarGrid").innerHTML = "";
+      AVATARS.forEach(a => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className =
+          "avatar-choice" + (selectedAvatar === a ? " selected" : "");
+        b.textContent = a;
+        b.onclick = () => {
+          selectedAvatar = a;
+          $("avatarUrl").value = "";
+          renderAvatar();
+        };
+        $("avatarGrid").appendChild(b);
+      });
+    }
+    $("avatarUrl").oninput = () => {
+      const v = $("avatarUrl").value.trim();
+      if (v.startsWith("https://")) {
+        selectedAvatar = v;
+        renderAvatar();
+      }
+    };
+    $("registerBtn").onclick = async () => {
+      try {
+        $("registerBtn").disabled = true;
+        status("正在建立帳號…");
+        const d = await api("/api/register", { method: "POST", body: "{}" });
+        $("newCode").textContent = d.code;
+        $("newCodeArea").classList.remove("hidden");
+        status("帳號建立成功，請保存代碼。");
+      } catch (e) {
+        status(e.message, true);
+      } finally {
+        $("registerBtn").disabled = false;
+      }
+    };
+    $("copyCodeBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("newCode").textContent);
+        status("代碼已複製");
+      } catch {
+        status("請手動複製代碼", true);
+      }
+    };
+    $("loginBtn").onclick = async () => {
+      const code = $("loginCode").value.trim();
+      if (code.length !== 6) return status("請輸入完整代碼", true);
+      try {
+        $("loginBtn").disabled = true;
+        await api("/api/login", {
+          method: "POST",
+          body: JSON.stringify({ code })
+        });
+        $("loginCode").value = "";
+        const profileReady = await refreshAccount();
+        if (profileReady) {
+          status("登入成功");
+        } else {
+          status(
+            "登入已完成，但個人資料尚未載入；請確認 v2 Worker 已部署。",
+            true
+          );
+        }
+      } catch (e) {
+        status(e.message, true);
+      } finally {
+        $("loginBtn").disabled = false;
+      }
+    };
+    async function refreshAccount() {
+      const d = await api("/api/me");
+      const logged = d.loggedIn === true || d.authenticated === true;
+      const account = d.account || d.user || null;
+      $("authArea").classList.toggle("hidden", logged);
+      $("accountArea").classList.toggle("hidden", !logged);
+      if (!logged) {
+        return false;
+      }
+      if (!account || typeof account !== "object") {
+        status(
+          "已登入，但伺服器未回傳個人資料。請確認已部署 v2 Worker。",
+          true
+        );
+        return false;
+      }
+      const nickname =
+        typeof account.nickname === "string" && account.nickname.trim()
+          ? account.nickname
+          : "錶哥網使用者";
+      $("nickname").value = nickname;
+      selectedAvatar =
+        typeof account.avatar === "string" && account.avatar
+          ? account.avatar
+          : "🐻";
+      $("avatarUrl").value = selectedAvatar.startsWith("https://")
+        ? selectedAvatar
+        : "";
+      renderAvatar();
+      $("welcome").textContent =
+        "你好，" +
+        nickname +
+        " " +
+        (selectedAvatar.startsWith("https://") ? "" : selectedAvatar);
+      await loadIntegrations();
+      return true;
+    }
+    $("saveProfile").onclick = async () => {
+      try {
+        const avatar = $("avatarUrl").value.trim() || selectedAvatar;
+        const d = await api("/api/profile", {
+          method: "POST",
+          body: JSON.stringify({ nickname: $("nickname").value, avatar })
+        });
+        selectedAvatar = d.avatar;
+        renderAvatar();
+        $("welcome").textContent =
+          "你好，" +
+          d.nickname +
+          " " +
+          (d.avatar.startsWith("https://") ? "" : d.avatar);
+        status("個人資料已儲存");
+      } catch (e) {
+        status(e.message, true);
+      }
+    };
+    $("createIntegration").onclick = async () => {
+      try {
+        const d = await api("/api/integrations", {
+          method: "POST",
+          body: JSON.stringify({
+            appName: $("appName").value,
+            appId: $("appId").value,
+            write: $("allowWrite").checked
+          })
+        });
+        $("newToken").textContent = d.token;
+        $("tokenResult").classList.remove("hidden");
+        status("第三方授權已建立，請保存 Token");
+        await loadIntegrations();
+      } catch (e) {
+        status(e.message, true);
+      }
+    };
+    $("copyToken").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($("newToken").textContent);
+        status("Token 已複製");
+      } catch {
+        status("請手動複製 Token", true);
+      }
+    };
+    async function loadIntegrations() {
+      try {
+        const d = await api("/api/integrations");
+        integrations = d.integrations || [];
+        $("integrationsList").innerHTML = "";
+        integrations.forEach(x => {
+          const div = document.createElement("div");
+          div.className = "item";
+          const info = document.createElement("div");
+          info.innerHTML = "<strong></strong><div class='note'></div>";
+          info.firstChild.textContent = x.app_name;
+          info.lastChild.textContent =
+            x.app_id + " · " + x.scopes + (x.revoked_at ? " · 已撤銷" : "");
+          const b = document.createElement("button");
+          b.className = "danger";
+          b.textContent = x.revoked_at ? "已撤銷" : "撤銷";
+          b.disabled = !!x.revoked_at;
+          b.onclick = async () => {
+            try {
+              await api("/api/integrations/" + x.id + "/revoke", {
+                method: "POST",
+                body: "{}"
+              });
+              status("授權已撤銷");
+              await loadIntegrations();
+            } catch (e) {
+              status(e.message, true);
+            }
+          };
+          div.append(info, b);
+          $("integrationsList").appendChild(div);
+        });
+      } catch (e) {
+        status(e.message, true);
+      }
+    }
+    $("loadData").onclick = async () => {
+      const appId = $("dataAppId").value.trim().toLowerCase();
+      if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(appId))
+        return status("請輸入正確 App ID", true);
+      try {
+        const d = await api(
+          "/api/integration-data?appId=" + encodeURIComponent(appId)
+        );
+        $("dataList").innerHTML = "";
+        (d.data || []).forEach(item => {
+          const div = document.createElement("div");
+          div.className = "item";
+          const info = document.createElement("div");
+          info.innerHTML = "<strong></strong><div class='note'></div>";
+          info.firstChild.textContent = item.key;
+          info.lastChild.textContent = JSON.stringify(item.value).slice(0, 160);
+          const b = document.createElement("button");
+          b.className = "danger";
+          b.textContent = "刪除";
+          b.onclick = async () => {
+            try {
+              await api(
+                "/api/integration-data?appId=" +
+                  encodeURIComponent(appId) +
+                  "&key=" +
+                  encodeURIComponent(item.key),
+                { method: "DELETE" }
+              );
+              div.remove();
+              status("資料已刪除");
+            } catch (e) {
+              status(e.message, true);
+            }
+          };
+          div.append(info, b);
+          $("dataList").appendChild(div);
+        });
+        status("資料載入完成");
+      } catch (e) {
+        status(e.message, true);
+      }
+    };
+    $("logoutBtn").onclick = async () => {
+      try {
+        await api("/api/logout", { method: "POST", body: "{}" });
+        $("accountArea").classList.add("hidden");
+        $("authArea").classList.remove("hidden");
+        status("已登出");
+      } catch (e) {
+        status(e.message, true);
+      }
+    };
+    renderAvatar();
+    refreshAccount().catch(e => {
+      status(
+        "無法載入帳號資料：" + (e.message || "請檢查 Worker 網址與 CORS"),
+        true
+      );
+    });
+  </script>
+</html>

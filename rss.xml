@@ -5,7 +5,7 @@
     <link>https://biaogenet.qzz.io/</link>
     <description>熊~訂閱我可以接收錶哥網更新內容、福利等...</description>
     <language>zh-tw</language>
-    <lastBuildDate>Sat, 21 Nov 2026 07:57:47 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 08 Dec 2026 13:07:23 GMT</lastBuildDate>
     <generator>錶哥網 RSS 生成器</generator>
     <item>
       <title>工具們有家了？</title>
@@ -14,6 +14,15 @@
       <category>網站更新</category>
       <guid isPermaLink="false">https://biaogenet.qzz.io/</guid>
       <pubDate>Sat, 21 Nov 2026 06:35:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>帳號系統，我來了</title>
+      <link>https://biaogenet.qzz.io/</link>
+      <description>錶哥網終於推出帳號系統了！！它採用無密碼登入呢！</description>
+      <category>網站更新</category>
+      <guid isPermaLink="false">745a2a3e-fb2d-429d-bf59-1c31e0a50e63</guid>
+      <pubDate>Tue, 08 Dec 2026 13:06:00 GMT</pubDate>
+      <enclosure url="https://biaogenet.qzz.io/images/account-cover.png" type="image/png" length="408909"/>
     </item>
   </channel>
 </rss>
