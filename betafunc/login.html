@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#22b14c">
+    <title>錶哥網｜登入與註冊</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <main>
+        <h1>🐻 錶哥網帳號中心</h1>
+        <p class="sub">3.0｜登入與註冊</p>
+        <nav class="nav"><a href="profile.html">個人資訊</a><a href="friend.html">熊友</a><a href="login.html">登入／註冊</a><a href="oauth.html">應用授權</a></nav>
+        <section class="card">
+            <h2>登入帳號</h2>
+            <div class="field"><label>六位登入代碼</label><input id="code" maxlength="6" autocomplete="off" placeholder="例如 A0B8C6"></div><button id="login">登入</button></section>
+        <section class="card">
+            <h2>建立新帳號</h2>
+            <p class="note">建立後會取得六位專屬代碼，只顯示一次，請妥善保存。</p><button id="register">建立帳號</button><div id="newCode" class="token hidden"></div>
+        </section>
+        <div id="status" class="status" role="status"></div>
+        <p class="note">錶哥網帳號系統 3.0</p>
+    </main>
+    <script src="common.js"></script>
+    <script>
+        $("code").addEventListener(
+            "input",
+            e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)
+        );
+        $("login").onclick = async() => {
+            try {
+                const code = $("code").value.trim();
+                if (code.length !== 6)
+                    throw Error("請輸入完整六位代碼");
+                await api("/api/login", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        code
+                    })
+                });
+                status("登入成功");
+                location.href = "profile.html"
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+        $("register").onclick = async() => {
+            try {
+                const d = await api("/api/register", {
+                    method: "POST",
+                    body: "{}"
+                });
+                $("newCode").textContent = "你的登入代碼：" + d.code + "（請立即保存）";
+                $("newCode").classList.remove("hidden");
+                status("帳號建立成功")
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#22b14c">
+    <title>錶哥網｜熊友</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <main>
+        <h1>🐻 錶哥網帳號中心</h1>
+        <p class="sub">3.0｜熊友</p>
+        <nav class="nav"><a href="profile.html">個人資訊</a><a href="friend.html">熊友</a><a href="login.html">登入／註冊</a><a href="oauth.html">應用授權</a></nav>
+        <section class="card">
+            <h2>邀請熊友</h2>
+            <div class="field"><label>對方帳號 UUID</label><input id="inviteId" placeholder="貼上對方的 UUID"></div><button id="invite">送出好友邀請</button></section>
+        <section class="card">
+            <h2>建議好友</h2>
+            <div id="suggestions"></div>
+        </section>
+        <section class="card">
+            <h2>收到的邀請</h2>
+            <div id="incoming"></div>
+        </section>
+        <section class="card">
+            <h2>我的熊友</h2>
+            <div id="friends"></div>
+        </section>
+        <div id="status" class="status" role="status"></div>
+        <p class="note">錶哥網帳號系統 3.0</p>
+    </main>
+    <script src="common.js"></script>
+    <script>
+        async function load(type, box) {
+            const d = await api("/api/friends?type=" + type);
+            const arr = d.users || d.requests || d.friends || [];
+            $(box).innerHTML = "";
+            if (!arr.length) {
+                $(box).textContent = "目前沒有資料";
+                return
+            }
+            arr.forEach(
+                x => {
+                    const u = {
+                        id: x.user_id || x.id,
+                        nickname: x.nickname,
+                        avatar: x.avatar
+                    };
+                    const el = document.createElement("div");
+                    el.className = "item";
+                    const p = document.createElement("div");
+                    p.innerHTML = personHTML(u);
+                    el.append(p);
+                    if (type === "suggestions") {
+                        const b = document.createElement("button");
+                        b.textContent = "邀請";
+                        b.onclick = async() => {
+                            try {
+                                await api("/api/friends/invite", {
+                                    method: "POST",
+                                    body: JSON.stringify({
+                                        userId: u.id
+                                    })
+                                });
+                                status("邀請已送出");
+                                load("suggestions", "suggestions")
+                            } catch (e) {
+                                status(e.message, true)
+                            }
+                        };
+                        el.append(b)
+                    }
+                    if (type === "incoming") {
+                        for (const action of ["accept", "reject"]) {
+                            const b = document.createElement("button");
+                            b.className = action === "reject" ? "secondary" : "";
+                            b.textContent = action === "accept" ? "接受" : "拒絕";
+                            b.onclick = async() => {
+                                try {
+                                    await api("/api/friends/respond", {
+                                        method: "POST",
+                                        body: JSON.stringify({
+                                            requestId: x.id,
+                                            action
+                                        })
+                                    });
+                                    status(action === "accept" ? "已成為熊友" : "已拒絕邀請");
+                                    refresh()
+                                } catch (e) {
+                                    status(e.message, true)
+                                }
+                            };
+                            el.append(b)
+                        }
+                    }
+                    if (type === "list") {
+                        const b = document.createElement("button");
+                        b.className = "danger";
+                        b.textContent = "解除熊友";
+                        b.onclick = async() => {
+                            try {
+                                await api("/api/friends/" + u.id, {
+                                    method: "DELETE"
+                                });
+                                refresh()
+                            } catch (e) {
+                                status(e.message, true)
+                            }
+                        };
+                        el.append(b)
+                    }
+                    $(box).append(el)
+                }
+            )
+        }
+        function refresh() {
+            load("suggestions", "suggestions");
+            load("incoming", "incoming");
+            load("list", "friends")
+        }
+        $("invite").onclick = async() => {
+            try {
+                await api(
+                    "/api/friends/invite",
+                    {
+                        method: "POST",
+                        body: JSON.stringify({
+                            userId: $("inviteId").value.trim()
+                        })
+                    }
+                );
+                status("好友邀請已送出")
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+        api("/api/me").then(d => {
+            if (!d.loggedIn) {
+                status("請先登入才能使用熊友功能", true);
+                return
+            }
+            refresh()
+        }).catch(e => status(e.message, true));
+    </script>
+</body>
+</html>

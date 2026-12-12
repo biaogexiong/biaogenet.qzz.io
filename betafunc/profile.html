@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#22b14c">
+    <title>錶哥網｜個人資訊</title>
+    <link rel="stylesheet" href="common.css">
+</head>
+<body>
+    <main>
+        <h1>🐻 錶哥網帳號中心</h1>
+        <p class="sub">3.0｜個人資訊</p>
+        <nav class="nav"><a href="profile.html">個人資訊</a><a href="friend.html">熊友</a><a href="login.html">登入／註冊</a><a href="oauth.html">應用授權</a></nav>
+        <section id="profile" class="card">
+            <div id="person"></div>
+            <p id="uuid" class="note"></p>
+            <div id="edit" class="hidden">
+                <div class="field"><label>暱稱</label><input id="nickname" maxlength="20"></div>
+                <div class="field"><label>頭像（Emoji 或 HTTPS 圖片網址）</label><input id="avatar" maxlength="500"></div><button id="save">儲存個人資訊</button></div>
+        </section>
+        <section id="myData" class="card hidden">
+            <h2>錶哥網資料管理</h2>
+            <p class="note">可管理熊幣、個人化等第一方資料。資料以 JSON 儲存。</p>
+            <div class="field"><label>資料名稱（key）</label><input id="dataKey" placeholder="coins 或 personalization"></div>
+            <div class="field"><label>資料值（JSON）</label><textarea id="dataValue" rows="4" placeholder='{"count":100}'></textarea></div>
+            <div class="row"><button id="putData">新增／修改</button><button id="getData" class="secondary">讀取</button><button id="delData" class="danger">刪除</button></div>
+            <pre id="dataOutput" class="token"></pre>
+        </section>
+        <section id="authorizedApps" class="card hidden">
+            <h2>已授權的第三方應用</h2>
+            <div id="appsList"></div>
+            <h2>第三方資料管理</h2>
+            <div class="field"><label>App ID</label><input id="thirdAppId" placeholder="biaoge-game"></div><button id="loadThirdData" class="secondary">載入第三方資料</button><div id="thirdDataList"></div>
+        </section><button id="logout" class="secondary hidden">登出</button><div id="status" class="status" role="status"></div>
+        <p class="note">錶哥網帳號系統 3.0</p>
+    </main>
+    <script src="common.js"></script>
+    <script>
+        const target = new URLSearchParams(location.search).get("user");
+        let me = null;
+        (async() => {
+            try {
+                const s = await api("/api/me");
+                me = s.loggedIn ? s.account : null;
+                if (target) {
+                    const d = await api("/api/profile?user=" + encodeURIComponent(target));
+                    render(d.profile);
+                    if (me && target === s.account.id)
+                        showEdit(d.profile)
+                } else {
+                    if (!me) {
+                        status("請先登入，或使用 ?user=UUID 瀏覽公開個人檔案");
+                        return
+                    }
+                    const d = await api("/api/profile?user=" + encodeURIComponent(s.account.id));
+                    render(d.profile);
+                    showEdit(d.profile);
+                    $("myData").classList.remove("hidden");
+                    $("authorizedApps").classList.remove("hidden");
+                    loadApps();
+                    $("logout").classList.remove("hidden")
+                }
+            } catch (e) {
+                status(e.message, true)
+            }
+        })();
+        function render(u) {
+            $("person").innerHTML = personHTML(u);
+            $("uuid").textContent = "UUID：" + u.id
+        }
+        function showEdit(u) {
+            $("edit").classList.remove("hidden");
+            $("nickname").value = u.nickname;
+            $("avatar").value = u.avatar
+        }
+        $("save").onclick = async() => {
+            try {
+                await api(
+                    "/api/profile",
+                    {
+                        method: "POST",
+                        body: JSON.stringify({
+                            nickname: $("nickname").value,
+                            avatar: $("avatar").value
+                        })
+                    }
+                );
+                status("個人資訊已更新");
+                location.reload()
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+        async function data(method) {
+            const key = $("dataKey").value.trim();
+            if (!/^[a-zA-Z0-9._-]{1,80}$/.test(key))
+                throw Error("key 格式不正確");
+            let d;
+            if (method === "GET")
+                d = await api("/api/account-data?key=" + encodeURIComponent(key));
+            else
+                if (method === "DELETE")
+                    d = await api("/api/account-data?key=" + encodeURIComponent(key), {
+                        method: "DELETE"
+                    });
+                else
+                    d = await api(
+                        "/api/account-data?key=" + encodeURIComponent(key),
+                        {
+                            method: "PUT",
+                            body: JSON.stringify({
+                                value: JSON.parse($("dataValue").value)
+                            })
+                        }
+                    );
+            $("dataOutput").textContent = JSON.stringify(d, null, 2);
+            status("操作完成")
+        }
+        $("putData").onclick = () => data("PUT").catch(e => status(e.message, true));
+        $("getData").onclick = () => data("GET").catch(e => status(e.message, true));
+        $("delData").onclick = () => data("DELETE").catch(e => status(e.message, true));
+        async function loadApps() {
+            try {
+                const d = await api("/api/integrations");
+                $("appsList").innerHTML = "";
+                (d.integrations || []).forEach(
+                    x => {
+                        const el = document.createElement("div");
+                        el.className = "item";
+                        const info = document.createElement("div");
+                        info.innerHTML = "<strong></strong><div class=note></div>";
+                        info.firstChild.textContent = x.app_name;
+                        info.lastChild.textContent = x.app_id + " · " + x.scopes + (x.revoked_at ? " · 已撤銷" : "");
+                        el.append(info);
+                        if (!x.revoked_at) {
+                            const b = document.createElement("button");
+                            b.className = "danger";
+                            b.textContent = "撤銷授權";
+                            b.onclick = async() => {
+                                try {
+                                    await api("/api/integrations/" + x.id + "/revoke", {
+                                        method: "POST",
+                                        body: "{}"
+                                    });
+                                    status("已撤銷授權");
+                                    loadApps()
+                                } catch (e) {
+                                    status(e.message, true)
+                                }
+                            };
+                            el.append(b)
+                        }
+                        $("appsList").append(el)
+                    }
+                )
+            } catch (e) {
+                status(e.message, true)
+            }
+        }
+        $("loadThirdData").onclick = async() => {
+            try {
+                const id = $("thirdAppId").value.trim().toLowerCase();
+                if (!/^[a-z0-9][a-z0-9_-]{1,39}$/.test(id))
+                    throw Error("App ID 格式不正確");
+                const d = await api("/api/integration-data?appId=" + encodeURIComponent(id));
+                $("thirdDataList").innerHTML = "";
+                (d.data || []).forEach(
+                    item => {
+                        const el = document.createElement("div");
+                        el.className = "item";
+                        const info = document.createElement("div");
+                        info.textContent = item.key + "：" + JSON.stringify(item.value).slice(0, 140);
+                        el.append(info);
+                        const b = document.createElement("button");
+                        b.className = "danger";
+                        b.textContent = "刪除";
+                        b.onclick = async() => {
+                            try {
+                                await api(
+                                    "/api/integration-data?appId=" + encodeURIComponent(id) + "&key=" + encodeURIComponent(item.key),
+                                    {
+                                        method: "DELETE"
+                                    }
+                                );
+                                el.remove();
+                                status("資料已刪除")
+                            } catch (e) {
+                                status(e.message, true)
+                            }
+                        };
+                        el.append(b);
+                        $("thirdDataList").append(el)
+                    }
+                )
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+        $("logout").onclick = async() => {
+            try {
+                await api("/api/logout", {
+                    method: "POST",
+                    body: "{}"
+                });
+                location.href = "login.html"
+            } catch (e) {
+                status(e.message, true)
+            }
+        };
+    </script>
+</body>
+</html>
