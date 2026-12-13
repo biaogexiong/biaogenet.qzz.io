@@ -62,6 +62,15 @@ function OpenMenu() {
   sideMenu.classList.toggle("open");
 }
 
+function foldTop() {
+  document.getElementById("container").classList.toggle("fold");
+  document.getElementById("sideMenu").classList.remove("open");
+}
+
+document.querySelectorAll('#container .topimg').forEach(img => {
+  img.onclick = foldTop;
+});
+
 fetch("https://biaogenet.qzz.io/menu.json")
   .then(r => r.json())
   .then(menu => {

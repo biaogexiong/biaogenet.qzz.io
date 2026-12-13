@@ -21,32 +21,11 @@
   unicode-range: U+E000-E001;
 }
 
-html {
-  min-height: 100%;
-  background: var(--bg2);
-}
-
 body {
   font-family: "BiaogeSymbols", sans-serif;
   font-weight: bold;
   font-synthesis: none;
   color: var(--text);
-  min-height: 100vh;
-  margin: 0;
-  background: transparent;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: -2px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    var(--bg1),
-    var(--bg2)
-  );
 }
 
 a {
@@ -55,6 +34,15 @@ a {
 
 a:visited {
   color: #009688;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--bg1), var(--bg2));
+  pointer-events: none;
 }
 
 * {
@@ -112,6 +100,28 @@ button:active {
   box-shadow: 0 7px 22px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.24);
   overflow: hidden;
   z-index: 999;
+}
+
+.container {
+  transition: width 0.4s ease,
+    height 0.4s ease,
+    border-radius 0.4s ease;
+}
+
+.container.fold {
+  width: 60px;
+  height: 60px;
+  border-radius: 60px;
+}
+
+.container .menu-btn, .container .title, .container .fold-btn {
+  transition: transform 0.3s ease;
+}
+
+.container.fold .menu-btn, .container.fold .title, .container.fold .fold-btn {
+  display: none;
+  transform: scale(0.8);
+  pointer-events: none;
 }
 
 .title {
