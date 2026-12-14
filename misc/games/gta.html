@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <link
+      rel="icon"
+      href="https://biaogenet.qzz.io/images/favicon.png"
+      type="image/png"
+    />
+    <meta
+      name="description"
+      content="快來玩錶哥熊GTA"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+    <title>GTA|biaogeNet</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-user-select: none;
+            box-sizing: border-box;
+        }
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #9bc9dc;
+            font-family: system-ui, "Noto Sans TC", sans-serif;
+            touch-action: none;
+        }
+        #game {
+            position: fixed;
+            inset: 0;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #hud {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            color: white;
+            text-shadow: 0 2px 4px #17251c;
+        }
+        #brand {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 9px 12px;
+            border-radius: 13px;
+            background: #17251caa;
+            font-weight: 850;
+        }
+        #stats {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 9px 12px;
+            border-radius: 13px;
+            background: #17251caa;
+            text-align: right;
+            font-size: 13px;
+            min-width: 130px;
+        }
+        #stats button {
+            pointer-events: auto;
+            border: 0;
+            border-radius: 8px;
+            padding: 5px 8px;
+            background: #e7ffbd;
+            color: #18351d;
+            font-weight: 800;
+            margin-top: 5px;
+        }
+        #hint {
+            position: absolute;
+            left: 50%;
+            bottom: 12px;
+            transform: translateX(-50%);
+            background: #17251caa;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 10px;
+            white-space: normal;
+            max-width: calc(100% - 24px);
+            text-align: center;
+        }
+        #joystick {
+            pointer-events: auto;
+            position: absolute;
+            left: 22px;
+            bottom: 28px;
+            width: 132px;
+            height: 132px;
+            border-radius: 50%;
+            background: #ffffff25;
+            border: 2px solid #ffffff80;
+            touch-action: none;
+        }
+        #stick {
+            position: absolute;
+            left: 37px;
+            top: 37px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #f5fff0e8;
+            border: 2px solid #368b45;
+            box-shadow: 0 3px 10px #0005;
+        }
+        #sprint {
+            pointer-events: auto;
+            position: absolute;
+            right: 108px;
+            bottom: 125px;
+            width: 66px;
+            height: 48px;
+            border: 2px solid #ffffffaa;
+            border-radius: 13px;
+            background: #c8f2d4e8;
+            color: #174b28;
+            font-weight: 900;
+            touch-action: none;
+        }
+        #jump {
+            pointer-events: auto;
+            position: absolute;
+            right: 22px;
+            bottom: 34px;
+            width: 74px;
+            height: 74px;
+            border: 2px solid #ffffffaa;
+            border-radius: 50%;
+            background: #e7ffbde8;
+            color: #18351d;
+            font-weight: 900;
+        }
+        #vehicleBtn {
+            pointer-events: auto;
+            position: absolute;
+            right: 22px;
+            bottom: 122px;
+            min-width: 74px;
+            height: 42px;
+            border: 2px solid #ffffffaa;
+            border-radius: 12px;
+            background: #d9efff;
+            color: #18334a;
+            font-weight: 900;
+        }
+        #attack {
+            pointer-events: auto;
+            position: absolute;
+            right: 184px;
+            bottom: 42px;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #ffffffaa;
+            border-radius: 50%;
+            background: #ffd0d0e8;
+            color: #632323;
+            font-weight: 900;
+            touch-action: none;
+        }
+        #interact {
+            pointer-events: auto;
+            position: absolute;
+            right: 105px;
+            bottom: 42px;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #ffffffaa;
+            border-radius: 50%;
+            background: #ffe5a8e8;
+            color: #49351b;
+            font-weight: 900;
+        }
+        #message {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 13px;
+            background: #18351dcc;
+            border-radius: 11px;
+            opacity: 0;
+            transition: opacity .2s;
+            font-size: 13px;
+        }
+        #start {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: #18351caa;
+            z-index: 5;
+            color: #203d25;
+        }
+        #panel {
+            width: min(440px, calc(100% - 32px));
+            padding: 24px;
+            border-radius: 22px;
+            background: #f5fff0;
+            text-align: center;
+            box-shadow: 0 15px 55px #0006;
+        }
+        #panel h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+        }
+        #panel p {
+            font-size: 14px;
+            line-height: 1.65;
+        }
+        #panel button {
+            border: 0;
+            border-radius: 12px;
+            background: #22a447;
+            color: white;
+            padding: 12px 27px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        #phoneBtn {
+            pointer-events: auto;
+            position: absolute;
+            right: 22px;
+            top: 118px;
+            width: 58px;
+            height: 48px;
+            border: 2px solid #ffffffaa;
+            border-radius: 13px;
+            background: #e8f3ffed;
+            color: #18334a;
+            font-size: 21px;
+            font-weight: 900;
+        }
+        #phonePanel {
+            display: none;
+            pointer-events: auto;
+            position: absolute;
+            right: 18px;
+            top: 174px;
+            width: min(270px, calc(100vw - 36px));
+            padding: 15px;
+            border: 5px solid #26313a;
+            border-radius: 25px;
+            background: linear-gradient(160deg, #e9f6ff, #f7ffe9);
+            color: #203d2a;
+            text-shadow: none;
+            box-shadow: 0 12px 35px #0008;
+            z-index: 30;
+        }
+        #phonePanel h3 {
+            margin: 0 0 10px;
+        }
+        #phonePanel p {
+            margin: 7px 0;
+            font-size: 13px;
+        }
+        #phonePanel button {
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 11px;
+            margin: 4px 3px 0 0;
+            background: #c9edcf;
+            color: #183b24;
+            font-weight: 800;
+        }
+        @media(pointer:fine) {
+            #joystick, #jump, #interact, #attack {
+                opacity: .65;
+            }
+        }
+        #coordinates {
+            position: absolute;
+            top: 65px;
+            left: 12px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #17251ddd;
+            color: white;
+            font-size: 13px;
+            font-family: monospace;
+            pointer-events: none;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+    <div id="game"></div>
+    <div id="hud">
+        <div id="brand">🐻 錶哥熊 GTA 1.0｜錶哥都市</div>
+        <div id="stats">熊幣 <b id="coins">0</b><br>通緝 <b id="wanted">☆☆☆☆☆</b><br>狀態 <b id="mode">步行</b><br><button id="importBtn">匯入場景 JSON</button><input id="sceneFile" type="file" accept=".json,application/json" hidden></div>
+        <div id="message"></div>
+        <div id="joystick">
+            <div id="stick"></div>
+        </div> <button id="vehicleBtn">上車</button><button id="sprint">衝刺</button><button id="interact">互動</button><button id="attack">推擊</button><button id="jump">跳躍</button><button id="phoneBtn" title="手機">📱</button><div id="phonePanel">
+            <h3>📱 錶哥手機</h3>
+            <p>時間：<b id="phoneTime">08:00</b></p>
+            <p>天氣：<b id="phoneSky">晴朗</b></p>
+            <p>熊幣：<b id="phoneCoins">0</b></p>
+            <p>交通：<b id="phoneCar">步行</b></p><button id="timeSkip">時間快轉</button><button id="phoneClose">關閉</button></div>
+        <div id="hint">WASD 移動・Shift/衝刺・Space 跳躍・E 上下車・F 都市互動・Q/推擊鍵卡通推擊</div>
+        <div id="coordinates"> X: 0 | Z: 0 </div>
+    </div>
+    <div id="start">
+        <div id="panel">
+            <h1>🐻 錶哥熊 GTA 1.0</h1>
+            <p>探索錶哥都市、收集熊幣、和路熊互動，還能開車兜風！新增日夜循環、手機、多種車輛、可自訂道路網路、建築與街道裝飾；保留原有玩法並支援匯入 JSON。</p>
+            <p><b>電腦：</b>WASD、滑鼠拖曳轉視角、Space 跳躍、E 上下車、F 互動<br><b>平板：</b>左下搖桿、按住衝刺、拖曳畫面轉視角、右下按鈕</p><button id="play">開始遊戲</button></div>
+    </div>
+    <script type="module">
+        import *as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+        const mount = document.getElementById('game'), scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x9bc9dc);
+        scene.fog = new THREE.Fog(0x9bc9dc, 38, 115);
+        const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .1, 220);
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+        renderer.setSize(innerWidth, innerHeight);
+        renderer.shadowMap.enabled = false;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.12;
+        mount.appendChild(renderer.domElement);
+        const hemi = new THREE.HemisphereLight(0xe9f8ff, 0x66734b, 2.25);
+        scene.add(hemi);
+        const sun = new THREE.DirectionalLight(0xfff3d7, 2);
+        sun.position.set(-25, 38, 20);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.left = -65;
+        sun.shadow.camera.right = 65;
+        sun.shadow.camera.top = 65;
+        sun.shadow.camera.bottom = -65;
+        sun.shadow.camera.near = 1;
+        sun.shadow.camera.far = 150;
+        sun.shadow.bias = -0.00018;
+        sun.shadow.normalBias = 0.035;
+        sun.shadow.radius = 4;
+        sun.shadow.camera.updateProjectionMatrix();
+        scene.add(sun);
+        const mat = (c, r = .85) => new THREE.MeshStandardMaterial({
+            color: c,
+            roughness: r
+        });
+        const M = {
+            white: mat(0xf8f8ef),
+            black: mat(0x202329),
+            blue: mat(0x287bd0),
+            road: mat(0x555b5c),
+            grass: mat(0x78b85d),
+            sidewalk: mat(0xd5c9a9),
+            yellow: mat(0xffd34e)
+        };
+        const box = (w, h, d, m, x, y, z, parent) => {
+            const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+            o.position.set(x, y, z);
+            o.castShadow = true;
+            o.receiveShadow = true;
+            (parent || world).add(o);
+            return o;
+        };
+        const world = new THREE.Group();
+        scene.add(world);
+        const DEFAULT_SCENE_CONFIG = {
+    "name": "錶哥都市",
+    "worldSize": 100,
+    "roadWidth": 13,
+    "shops": [
+        {"x": -17, "z": -17, "name": "貪吃後果鹹酥雞", "color": "#666666", "rotation": 45},
+        {"x": -32, "z": -13, "name": "67超市", "color": "#ff9c22", "rotation": 0},
+        {"x": -43, "z": -13, "name": "不便宜便當", "color": "#bb9f88", "rotation": 0},
+        {"x": 17, "z": -17, "name": "蜜鯊蜂蜜館", "color": "#fffccc", "rotation": 320},
+        {"x": 13, "z": -32, "name": "碳獅麻里烤肉", "color": "#676767", "rotation": 270},
+        {"x": 32, "z": -13, "name": "吃不飽羊肉燴飯", "color": "#705030", "rotation": 0},
+        {"x": -17, "z": 17, "name": "綠熊飲料店", "color": "#dfefbf", "rotation": 140},
+        {"x": -43, "z": 13, "name": "藍熊衣服印刷", "color": "#ccccee", "rotation": 180},
+        {"x": 17, "z": 17, "name": "風格熊手卷壽司", "color": "#a0a0a0", "rotation": 225},
+        {"x": 32, "z": 13, "name": "海龜肉舖", "color": "#50b0b0", "rotation": 180},
+        {"x": 43, "z": 13, "name": "鹽巴熊法國料理", "color": "#e0d0d0", "rotation": 180}
+    ],
+    "stalls": [
+        {"x": -8, "z": -13, "name": "菜鳥蔬果", "color": "#e95f4c", "rotation": 45},
+        {"x": 8, "z": -13, "name": "友朋小吃", "color": "#5fae76", "rotation": 320},
+        {"x": -8, "z": 13, "name": "腐撈爾", "color": "#d97ea8", "rotation": 140},
+        {"x": 8, "z": 13, "name": "機熊的玩具攤", "color": "#6c9fdb", "rotation": 225},
+        {"x": -13, "z": -47, "name": "超營養雞排", "color": "#a08060", "rotation": 90},
+        {"x": -13, "z": -41, "name": "吵死熊炒飯", "color": "#fffccc", "rotation": 90},
+        {"x": -13, "z": -29, "name": "Q熊棉花糖", "color": "#ffe0ff", "rotation": 90},
+        {"x": -24, "z": -29, "name": "酸酸熊糖葫蘆", "color": "#ff8080", "rotation": 180},
+        {"x": -24, "z": -41, "name": "錶哥熊馬琳糖", "color": "#e0f0ff", "rotation": 0}
+    ],
+    "buildings": [
+        {"width": 10, "depth": 9, "height": 10, "type": "tower", "x": -32, "z": 13, "name": "籃球熊健身房", "color": "#676767", "rotation": 180},
+        {"width": 10, "depth": 9, "height": 12.5, "type": "tower", "rotation": 0, "x": 43, "z": -13, "name": "老熊透天厝(租)", "color": "#a08060"}
+    ],
+    "trees": [
+        [-24, 12], [24, 12], [-12, -24], [12, -24],
+        [-12, 24], [12, 24], [-24, -12], [24, -12],
+        [-24, -47], [44, -25], [-44, 25], [25, 44],
+        [-25, -44], [46, 18], [-46, -18], [18, 46],
+        [-18, -46], [31, -46], [-31, 46], [46, 31],
+        [-46, -31]
+    ],
+    "coins": [
+        [-12, -5], [12, -5], [-12, 5], [12, 5],
+        [-3, -19], [3, -19], [-3, 19], [3, 19],
+        [-22, 0], [22, 0], [0, -25], [0, 25],
+        [30, -30], [36, -36], [42, -42],
+        [-30, 30], [-36, 36], [-42, 42],
+        [30, 30], [38, 38], [-38, -38]
+    ],
+    "cars": [
+        {"x": 14, "z": -40, "color": "#efefef", "rotation": 270},
+        {"x": 19, "z": 0, "color": "#333333", "rotation": 270},
+        {"x": 14, "z": -45, "color": "#6767ff", "rotation": 270},
+        {"x": -19, "z": 3.5, "color": "#fff200", "rotation": 0, "type": "taxi", "speed": 18}
+    ],
+    "pedestrians": [
+        {"x": -23, "z": 0, "color": "#66bb6a"},
+        {"x": 23, "z": 0, "color": "#ffedd0"},
+        {"x": 0, "z": 27, "color": "#efefef"},
+        {"x": -13, "z": -35, "color": "#d08060"},
+        {"x": -42, "z": 8, "color": "#80d0ff"},
+        {"x": -35, "z": -22, "color": "#e8b7d2"},
+        {"x": 35, "z": 22, "color": "#c5d8ef"},
+        {"x": -35, "z": 22, "color": "#f0d28c"},
+        {"x": 35, "z": -22, "color": "#b7dfb0"}
+    ],
+    "roads": [
+        {"x": 0, "z": 0, "length": 100, "width": 13, "rotation": 0, "name": "東西熊大道"},
+        {"x": 0, "z": 0, "length": 100, "width": 13, "rotation": 90, "name": "南北綠豆大道"},
+        {"x": 37, "z": -37, "length": 27, "width": 8, "rotation": 45, "name": "大東北家鄉支線"}
+    ],
+    "decorations": [
+        {"type": "sign", "x": 0, "z": -9, "rotation": 0, "name": "錶哥都市｜歡迎光臨", "color": "#f2d78a"},
+        {"type": "lamp", "x": -7, "z": -8, "rotation": 45},
+        {"type": "lamp", "x": 7, "z": -8, "rotation": 135},
+        {"type": "lamp", "x": -7, "z": 8, "rotation": 225},
+        {"type": "lamp", "x": 7, "z": 8, "rotation": 315},
+        {"type": "lamp", "x": -29, "z": -8, "rotation": 25},
+        {"type": "lamp", "x": 29, "z": 8, "rotation": 205},
+        {"type": "lamp", "x": -8, "z": -29, "rotation": 70},
+        {"type": "lamp", "x": 8, "z": 29, "rotation": 250},
+        {"type": "bench", "x": 28, "z": -23, "rotation": 315},
+        {"type": "bench", "x": -28, "z": 23, "rotation": 135},
+        {"type": "bench", "x": 28, "z": 23, "rotation": 225},
+        {"type": "planter", "x": 22, "z": -22, "rotation": 75},
+        {"type": "planter", "x": -22, "z": 22, "rotation": 195},
+        {"type": "planter", "x": 22, "z": 22, "rotation": 255},
+        {"type": "trashcan", "x": 10, "z": -21, "rotation": 330},
+        {"type": "trashcan", "x": -10, "z": 21, "rotation": 150},
+        {"type": "trashcan", "x": 10, "z": 21, "rotation": 210},
+        {"type": "sign", "x": 37, "z": -25, "rotation": 45, "name": "大東北家鄉圈", "color": "#d7e8bd"},
+        {"type": "bench", "x": 36, "z": 25, "rotation": 45},
+        {"type": "planter", "x": 43, "z": -43, "rotation": 30},
+        {"type": "planter", "x": -43, "z": 43, "rotation": 210},
+        {"type": "sign", "x": -10, "z": -36, "rotation": 90, "name": "葉屎夜市", "color": "#8888aa"}
+    ]
+};
+        // 唯一場景資料變數；shops[].rotation 可用角度（度），cars[] 可放多台車；舊版 car 欄位仍相容。
+        let SCENE_CONFIG = structuredClone(DEFAULT_SCENE_CONFIG);
+        let coinMeshes = [], pedestrians = [], cars = [], activeCar = null, player, solidRects = [], sparkParticles = [];
+        let worldHalfSize = 50;
+        let worldTime = 8 / 24;
+        const DAY_LENGTH_SECONDS = 240;
+        function textSign(label, color = "#fff4d5") {
+            const c = document.createElement('canvas');
+            c.width = 512;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 512, 128);
+            ctx.fillStyle = "#24452b";
+            ctx.font = "bold 58px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, 256, 66);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return new THREE.MeshBasicMaterial({
+                map: tex
+            });
+        }
+
+        // 每筆 roads 都是一段可旋轉道路，因此地圖可自由配置多條路。
+        function addRoad(o, fallbackWidth = 13) {
+            const length = Math.max(4, Number(o.length) || 40);
+            const width = Math.max(3, Number(o.width) || fallbackWidth);
+            const angle = (Number(o.rotation) || 0) * Math.PI / 180;
+            const g = new THREE.Group();
+            g.position.set(Number(o.x) || 0, 0, Number(o.z) || 0);
+            g.rotation.y = angle;
+            world.add(g);
+            box(length, .13, width, M.road, 0, .07, 0, g);
+            const dashCount = Math.max(1, Math.floor(length / 7));
+            for (let i = 0; i < dashCount; i++) {
+                const x = -length / 2 + (i + .5) * length / dashCount;
+                box(Math.min(3, length / dashCount * .55), .025, .16, M.yellow, x, .15, 0, g);
+            }
+            for (const side of [-1, 1])
+                box(length, .22, 1.8, M.sidewalk, 0, .11, side * (width / 2 + .9), g);
+        }
+
+        function addDecoration(o) {
+            const x = Number(o.x) || 0,
+            z = Number(o.z) || 0;
+            const angle = (Number(o.rotation) || 0) * Math.PI / 180;
+            const g = new THREE.Group();
+            g.position.set(x, 0, z);
+            g.rotation.y = angle;
+            world.add(g);
+            const type = o.type || "lamp";
+            if (type === "lamp") {
+                solidRects.push({
+                    x,
+                    z,
+                    hx: .22,
+                    hz: .22
+                });
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .13, 5.2, 8), mat("#555d61"));
+                pole.position.y = 2.6;
+                g.add(pole);
+                const arm = box(.9, .1, .1, mat("#555d61"), .35, 5.05, 0, g);
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(.23, 10, 8), mat("#fff0a6", .3));
+                bulb.position.set(.72, 4.9, 0);
+                g.add(bulb);
+                const light = new THREE.PointLight(0xffe7a1, 0, 13);
+                light.position.set(.72, 4.75, 0);
+                g.add(light);
+                if (!window.streetLights)
+                    window.streetLights = [];
+                window.streetLights.push(light);
+            } else
+                if (type === "bench") {
+                    box(2.2, .18, .65, mat("#8c5939"), 0, .65, 0, g);
+                    for (const sx of [-.85, .85])
+                        box(.14, .65, .55, mat("#55585a"), sx, .32, 0, g);
+                    box(2.2, .8, .15, mat("#9c6844"), 0, 1.05, -.25, g);
+                } else
+                    if (type === "planter") {
+                        box(1.35, .55, 1.35, mat("#a87550"), 0, .28, 0, g);
+                        const bush = new THREE.Mesh(new THREE.SphereGeometry(.62, 12, 10), mat("#45954c"));
+                        bush.position.y = .95;
+                        g.add(bush);
+                    } else
+                        if (type === "trashcan") {
+                            const bin = new THREE.Mesh(new THREE.CylinderGeometry(.38, .32, .85, 12), mat("#547b86"));
+                            bin.position.y = .43;
+                            g.add(bin);
+                            const lid = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .1, 12), mat("#354b53"));
+                            lid.position.y = .9;
+                            g.add(lid);
+                        } else
+                            if (type === "sign") {
+                                const pole = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 2.4, 8), mat("#656565"));
+                                pole.position.y = 1.2;
+                                g.add(pole);
+                                box(2.4, .9, .14, mat(o.color || "#e8e0b4"), 0, 2.15, 0, g);
+                                const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .72), textSign(o.name || "錶哥都市"));
+                                sign.position.set(0, 2.15, .09);
+                                g.add(sign);
+                            }
+        }
+
+        function addShop(o) {
+            const angle = Number(o.rotation || o.angle || 0);
+            solidRects.push({
+                x: o.x,
+                z: o.z,
+                hx: 5.55,
+                hz: 4.55,
+                rotation: angle * Math.PI / 180
+            });
+            const g = new THREE.Group();
+            world.add(g);
+            g.position.set(o.x, 0, o.z);
+            g.rotation.y = angle * Math.PI / 180;
+            box(10, 5.8, 8, mat(o.color || "#efc17c"), 0, 2.9, 0, g);
+            box(10.7, .45, 8.7, mat("#9b5840"), 0, 5.95, 0, g);
+            box(7, 1.05, .18, mat("#fff1d1"), 0, 4.9, 4.08, g);
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(6.7, .88), textSign(o.name));
+            sign.position.set(0, 4.9, 4.19);
+            g.add(sign);
+            box(1.5, 2.8, .12, mat("#684a35"), -2.5, 1.4, 4.09, g);
+            for (const x of [1, 3])
+                box(1.35, 1.5, .13, mat("#9ed9e8"), x, 2.3, 4.1, g);
+        }
+        function addStall(o) {
+            const x = o.x;
+            const z = o.z;
+            const angle = (Number(o.rotation) || 0) * Math.PI / 180;
+            solidRects.push({
+                x,
+                z,
+                hx: 2.8,
+                hz: 1.9,
+                rotation: angle
+            });
+            const g = new THREE.Group();
+            g.position.set(x, 0, z);
+            g.rotation.y = angle;
+            world.add(g);
+            box(5, .25, 3, mat("#76513b"), 0, 1.1, 0, g);
+            box(5, .22, 3, mat(o.color), 0, 2.6, 0, g);
+            for (const dx of [-2.2, 2.2]) {
+                for (const dz of [-1.2, 1.2]) {
+                    box(.13, 2.8, .13, M.black, dx, 1.3, dz, g);
+                }
+            }
+            box(5, .55, .15, mat("#fff0c5"), 0, 1.5, 1.56, g);
+            const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.5, .45), textSign(o.name));
+            sign.position.set(0, 1.52, 1.65);
+            g.add(sign);
+        }
+        function addBuilding(o) {
+            const w = Math.max(5, Number(o.width) || 10);
+            const d = Math.max(5, Number(o.depth) || 9);
+            const h = Math.max(3, Number(o.height) || 6);
+            const angle = (Number(o.rotation) || 0) * Math.PI / 180;
+            solidRects.push({
+                x: o.x,
+                z: o.z,
+                hx: w / 2 + .12,
+                hz: d / 2 + .12,
+                rotation: angle
+            });
+
+            const g = new THREE.Group();
+            g.position.set(o.x, 0, o.z);
+            g.rotation.y = angle;
+            world.add(g);
+
+            const wall = mat(o.color || "#c7c7c7");
+            box(w, h, d, wall, 0, h / 2, 0, g);
+
+            if (o.type === "tower" || h > 8) {
+                box(w + .45, .35, d + .45, mat("#596b76"), 0, h + .17, 0, g);
+                const floors = Math.max(2, Math.floor(h / 3));
+                for (let floor = 0; floor < floors; floor++) {
+                    const yy = 1.35 + floor * (h - 1.2) / floors;
+                    for (let side = -1; side <= 1; side++) {
+                        if (side === 0)
+                            continue;
+                        box(1.25, 1.05, .08, mat("#8ed3e5", .3), side * w * .27, yy, d / 2 + .045, g);
+                        box(.08, 1.05, 1.25, mat("#8ed3e5", .3), w / 2 + .045, yy, side * d * .27, g);
+                    }
+                }
+                box(w * .42, .7, .12, mat("#536c7a"), 0, h - .55, d / 2 + .07, g);
+            } else {
+                // 普通住宅：斜屋頂、門窗
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * .72, 2.7, 4), mat("#9c5947"));
+                roof.position.set(0, h + 1.25, 0);
+                roof.rotation.y = Math.PI / 4;
+                roof.scale.set(1, 1, d / w);
+                roof.castShadow = false;
+                g.add(roof);
+                box(1.35, 2.35, .12, mat("#77523d"), 0, 1.18, d / 2 + .07, g);
+                for (const wx of [-w * .28, w * .28]) {
+                    box(1.45, 1.25, .1, mat("#9ed9e8", .3), wx, h * .58, d / 2 + .07, g);
+                }
+            }
+            if (o.name) {
+                const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w * .8, 7), .65), textSign(o.name));
+                sign.position.set(0, Math.min(h - .8, 4.8), d / 2 + .09);
+                g.add(sign);
+            }
+        }
+
+        function addTree(x, z) {
+            solidRects.push({
+                x,
+                z,
+                hx: .65,
+                hz: .65
+            });
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22, .32, 2, 8), mat("#795033"));
+            trunk.position.set(x, 1, z);
+            world.add(trunk);
+            const crown = new THREE.Mesh(new THREE.SphereGeometry(1.35, 14, 12), mat("#3e9149"));
+            crown.position.set(x, 3, z);
+            crown.castShadow = false;
+            world.add(crown);
+        }
+        // 全域走路動畫：四肢交替、身體起伏與輕微左右晃動
+        function animateBearWalk(bear, moving, dt, bodyBounce = false) {
+            const parts = bear.userData.walkParts;
+            if (!parts)
+                return;
+
+            if (moving) {
+                parts.phase += dt * 10;
+                const swing = Math.sin(parts.phase) * 0.62;
+                const bounce = Math.abs(Math.sin(parts.phase)) * 0.10;
+
+                parts.leftArm.rotation.x = swing;
+                parts.rightArm.rotation.x = -swing;
+                parts.leftLeg.rotation.x = -swing;
+                parts.rightLeg.rotation.x = swing;
+
+                // 路熊的整體重心隨步伐上下起伏
+                if (bodyBounce)
+                    bear.position.y = bounce;
+                bear.rotation.z = Math.sin(parts.phase * 2) * 0.035;
+            } else {
+                const ease = Math.min(1, dt * 9);
+                parts.leftArm.rotation.x *= 1 - ease;
+                parts.rightArm.rotation.x *= 1 - ease;
+                parts.leftLeg.rotation.x *= 1 - ease;
+                parts.rightLeg.rotation.x *= 1 - ease;
+                bear.rotation.z *= 1 - ease;
+                if (bodyBounce)
+                    bear.position.y *= 1 - ease;
+            }
+        }
+
+        function makeBear(color = "#f8f8ef", bow = "#287bd0") {
+            const g = new THREE.Group();
+            const loader = new THREE.TextureLoader();
+            const body = mat(color);
+            function loadTexture(path) {
+                const texture = loader.load(path);
+                texture.colorSpace = THREE.SRGBColorSpace;
+                texture.wrapS = THREE.ClampToEdgeWrapping;
+                texture.wrapT = THREE.ClampToEdgeWrapping;
+                texture.center.set(0.5, 0.5);
+                texture.needsUpdate = true;
+                return texture;
+            }
+            const faceTexture = loadTexture("https://biaogenet.qzz.io/images/bear-face.png");
+            const bodyTexture = loadTexture("https://biaogenet.qzz.io/images/bear-body.png");
+            // 貼圖材質
+            function createTextureMaterial(texture) {
+                return new THREE.MeshStandardMaterial(
+                    {
+                        map: texture,
+                        transparent: true,
+                        alphaTest: 0.01,
+                        roughness: 0.85,
+                        side: THREE.FrontSide,
+                        depthWrite: false,
+                        polygonOffset: true,
+                        polygonOffsetFactor: -1
+                    }
+                );
+            }
+            // 毛色球體
+            function sp(r, x, y, z, m, sx = 1, sy = 1, sz = 1) {
+                const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 64, 48), m);
+                mesh.position.set(x, y, z);
+                mesh.scale.set(sx, sy, sz);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                g.add(mesh);
+                return mesh;
+            }
+            // 正面球面貼圖
+            function addFrontTexture(radius, x, y, z, sx, sy, sz, texture) {
+                const geometry = new THREE.SphereGeometry(radius * 1.004, 64, 48);
+                const positions = geometry.attributes.position;
+                const uvs = geometry.attributes.uv;
+                // Three.js SphereGeometry：
+                // 正面 +Z 對應 U 約 0.25
+                // 將正面中心移到貼圖中央
+                for (let i = 0; i < uvs.count; i++) {
+                    let u = uvs.getX(i);
+                    let v = uvs.getY(i);
+                    // 把正面中心 U=0.25 移到 PNG 中央
+                    uvs.setX(i, THREE.MathUtils.euclideanModulo(u - 0.25 + 0.5, 1));
+                    // 只保留正面 180 度範圍
+                    const angle = (u - 0.25) * Math.PI * 2;
+                    if (Math.cos(angle) < 0) {
+                        // 將背面頂點移出貼圖範圍
+                        uvs.setX(i, -10);
+                    }
+                    // 保留原始 V
+                    uvs.setY(i, v);
+                }
+
+                // 幾何體材質
+                const mesh = new THREE.Mesh(geometry, createTextureMaterial(texture));
+                mesh.position.set(x, y, z);
+                mesh.scale.set(sx, sy, sz);
+                mesh.castShadow = false;
+                mesh.receiveShadow = false;
+                g.add(mesh);
+                return mesh;
+            }
+            // 長方體毛色部件
+            function bearBox(width, height, depth, x, y, z) {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), body);
+
+                mesh.position.set(x, y, z);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+
+                // 關鍵：加入熊的群組
+                g.add(mesh);
+
+                return mesh;
+            }
+
+            // 身體毛色
+            sp(.67, 0, 1, 0, body, .88, 1.05, .65);
+            // 頭部毛色
+            sp(.58, 0, 2.02, 0, body, 1, .95, .82);
+            // 頭部正面 PNG
+            addFrontTexture(.58, 0, 2.02, 0, 1, .95, .82, faceTexture);
+            // 身體正面 PNG
+            addFrontTexture(.67, 0, 1, 0, .88, 1.05, .65, bodyTexture);
+            // 耳朵
+            sp(.23, -.43, 2.48, 0, body, 1, 1, .55);
+            sp(.23, .43, 2.48, 0, body, 1, 1, .55);
+            // 手臂
+
+            // 手臂旋轉軸心
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-.68, 1.65, 0);
+            g.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(.68, 1.65, 0);
+            g.add(rightArm);
+
+            // 手臂本體
+            box(.28, .85, .28, body, 0, -.425, 0, leftArm);
+            box(.28, .85, .28, body, 0, -.425, 0, rightArm);
+
+            // 腳旋轉軸心
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-.30, .55, 0);
+            g.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(.30, .55, 0);
+            g.add(rightLeg);
+
+            // 腳本體
+            box(.32, .55, .38, body, 0, -.275, 0, leftLeg);
+            box(.32, .55, .38, body, 0, -.275, 0, rightLeg);
+
+            // 儲存四肢，供走路動畫使用
+            g.userData.walkParts = {
+                leftArm,
+                rightArm,
+                leftLeg,
+                rightLeg,
+                phase: 0
+            };
+
+            return g;
+        }
+        function addCar(o) {
+            const g = new THREE.Group();
+            world.add(g);
+            g.position.set(o.x || 0, 0, o.z || 0);
+            g.rotation.y = (Number(o.rotation) || 0) * Math.PI / 180;
+            const type = String(o.type || "car").toLowerCase();
+            const paint = mat(o.color || "#df493e", .42);
+            const glass = mat("#9ed9e8", .35);
+            let width = 3.5,
+            length = 6,
+            cabinW = 2.7,
+            cabinL = 3,
+            cabinH = 1.05;
+            if (type === "truck" || type === "pickup") {
+                width = 3.8;
+                length = 7.2;
+                cabinW = 2.65;
+                cabinL = 2.7;
+                cabinH = 1.25;
+            } else
+                if (type === "bus") {
+                    width = 4.1;
+                    length = 9.2;
+                    cabinW = 3.65;
+                    cabinL = 7.3;
+                    cabinH = 2.25;
+                } else
+                    if (type === "van") {
+                        width = 3.6;
+                        length = 6.8;
+                        cabinW = 3.05;
+                        cabinL = 4.7;
+                        cabinH = 1.65;
+                    } else
+                        if (type === "sports") {
+                            width = 3.45;
+                            length = 5.5;
+                            cabinW = 2.55;
+                            cabinL = 2.25;
+                            cabinH = .72;
+                        }
+            box(width, .75, length, paint, 0, .85, 0, g);
+            box(
+                cabinW,
+                cabinH,
+                cabinL,
+                glass,
+                0,
+                1.48 + cabinH * .35,
+                type === "pickup" || type === "truck" ? -.65 : -.15,
+                g
+            );
+            const hood = box(width * .82, .18, type === "sports" ? 1.25 : 1.55, paint, 0, 1.28, length * .31, g);
+            if (type === "pickup" || type === "truck") {
+                box(width * .82, .35, 2.4, mat("#555b60"), 0, 1.15, -length * .30, g);
+                box(width * .76, .12, 2.1, mat("#7c858a"), 0, 1.36, -length * .30, g);
+            } else
+                if (type === "bus" || type === "van") {
+                    for (const side of [-1, 1])
+                        for (let i = -1; i <= 1; i++)
+                            box(.07, .8, .95, mat("#bce9f3", .3), side * (width / 2 + .015), 1.65, i * 1.45, g);
+                } else
+                    if (type === "taxi") {
+                        box(.9, .22, .4, M.yellow, 0, 2.15, -.15, g);
+                    } else
+                        if (type === "sports") {
+                            box(1.2, .12, .18, mat("#fff4d2"), 0, 1.03, length / 2, g);
+                        }
+            const bumper = box(width * .92, .22, .24, mat("#62686b"), 0, .52, length / 2, g);
+            const wheels = [];
+            for (const x of [-width / 2 - .1, width / 2 + .1]) {
+                for (const z of [-length * .31, length * .31]) {
+                    const radius = type === "bus" ? .62 : .48;
+                    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, .28, 16), mat("#202329"));
+                    wheel.rotation.z = Math.PI / 2;
+                    wheel.position.set(x, radius, z);
+                    wheel.castShadow = false;
+                    g.add(wheel);
+                    wheels.push(wheel);
+                }
+            }
+            box(1.1, .12, .12, M.yellow, 0, .9, length / 2 - .05, g);
+            g.userData.damageParts = {
+                hood,
+                bumper,
+                wheels
+            };
+            g.userData.vehicleType = type;
+            return g;
+        }
+        function spawnSparks(car, count = 7) {
+            if (!car || !car.mesh)
+                return;
+            const origin = new THREE.Vector3(0, 1.05, 3.05);
+            origin.applyQuaternion(car.mesh.quaternion).add(car.mesh.position);
+            for (let i = 0; i < count; i++) {
+                const mesh = new THREE.Mesh(
+                    new THREE.SphereGeometry(.045 + Math.random() * .035, 6, 5),
+                    new THREE.MeshBasicMaterial({
+                        color: Math.random() > .45 ? 0xffc247 : 0xff6b2d
+                    })
+                );
+                mesh.position.copy(origin);
+                world.add(mesh);
+                sparkParticles.push(
+                    {
+                        mesh,
+                        vx: (Math.random() - .5) * 5,
+                        vy: 1.5 + Math.random() * 3.5,
+                        vz: 1 + Math.random() * 3,
+                        life: .25 + Math.random() * .35
+                    }
+                );
+            }
+        }
+
+        function buildScene(cfg) {
+            while (world.children.length)
+                world.remove(world.children[0]);
+            coinMeshes = [];
+            pedestrians = [];
+            cars = [];
+            activeCar = null;
+            solidRects = [];
+            sparkParticles = [];
+            window.streetLights = [];
+            const size = Math.max(30, Number(cfg.worldSize) || 100);
+            const rw = Number(cfg.roadWidth) || 13;
+            worldHalfSize = size / 2;
+            const ground = new THREE.Mesh(new THREE.PlaneGeometry(size * 2.2, size * 2.2), M.grass);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = false;
+            world.add(ground);
+            if (Array.isArray(cfg.roads) && cfg.roads.length) {
+                cfg.roads.forEach(o => addRoad(o, rw));
+            } else {
+                // 舊版場景未提供 roads 時，保留舊十字道路。
+                addRoad({
+                    x: 0,
+                    z: 0,
+                    length: size,
+                    width: rw,
+                    rotation: 0
+                }, rw);
+                addRoad({
+                    x: 0,
+                    z: 0,
+                    length: size,
+                    width: rw,
+                    rotation: 90
+                }, rw);
+            }
+            (cfg.shops || []).forEach(addShop);
+            (cfg.stalls || []).forEach(addStall);
+            (cfg.buildings || []).forEach(addBuilding);
+            (cfg.decorations || []).forEach(addDecoration);
+            (cfg.trees || []).forEach(v => addTree(v[0], v[1]));
+            (cfg.coins || []).forEach(
+                v => {
+                    const c = new THREE.Mesh(new THREE.TorusGeometry(.42, .13, 10, 22), M.yellow);
+                    c.position.set(v[0], 1.25, v[1]);
+                    world.add(c);
+                    coinMeshes.push(c);
+                }
+            );
+            const vehicleConfigs = Array.isArray(cfg.cars) ? cfg.cars : (cfg.car ? [cfg.car] : []);
+            vehicleConfigs.forEach(
+                (o, i) => {
+                    const mesh = addCar(o);
+                    cars.push(
+                        {
+                            mesh,
+                            speed: Number(o.speed) || 20,
+                            type: o.type || "car",
+                            id: o.id || ("car-" + i),
+                            hp: 100,
+                            destroyed: false,
+                            hitCooldown: 0,
+                            halfWidth: o.type === "bus" ? 1.9 : (o.type === "truck" || o.type === "pickup" ? 1.75 : 1.55),
+                            halfDepth: o.type === "bus" ? 4.5 : (o.type === "truck" || o.type === "pickup" || o.type === "van" ? 3.35 : (o.type === "sports" ? 2.35 : 2.8))
+                        }
+                    );
+                }
+            );
+            (cfg.pedestrians || []).forEach(
+                (o, i) => {
+                    const p = makeBear(o.color || ["#f8f8ef", "#e9c7a4", "#d8f0dc"][i % 3], "#4b8bc9");
+                    p.position.set(o.x, 0, o.z);
+                    world.add(p);
+                    pedestrians.push(
+                        {
+                            mesh: p,
+                            x: o.x,
+                            z: o.z,
+                            targetX: o.x,
+                            targetZ: o.z,
+                            speed: 1.1 + (i % 3) * .25,
+                            phase: i * 2,
+                            down: 0,
+                            knockX: 0,
+                            knockZ: 0,
+                            radius: .34,
+                            aggressive: (i % 3 === 1),
+                            attackCooldown: 0,
+                            stun: 0,
+                            coins: 0
+                        }
+                    );
+                }
+            );
+            document.getElementById("brand").textContent = "🐻 錶哥熊 GTA 1.0｜" + (cfg.name || "自訂場景");
+            document.getElementById("stats").style.display = "block";
+        }
+        buildScene(SCENE_CONFIG);
+        // 玩家
+        player = makeBear();
+        scene.add(player);
+        player.position.set(0, 0, 3);
+        let keys = {}, joy = {
+            x: 0,
+            y: 0
+        }, yaw = 0, pitch = .2, vy = 0, onGround = true, started = false, coins = 0, wanted = 0, inCar = false, sprintTouch = false;
+        const $ = id => document.getElementById(id), say = t => {
+            $("message").textContent = t;
+            $("message").style.opacity = 1;
+            clearTimeout(say.timer);
+            say.timer = setTimeout(() => $("message").style.opacity = 0, 1900);
+        };
+        function updateHud() {
+            $("coins").textContent = coins;
+            $("wanted").textContent = "★".repeat(wanted) + "☆".repeat(5 - wanted);
+            $("mode").textContent = inCar ? "開車" : "步行";
+        }
+        addEventListener(
+            "keydown",
+            e => {
+                const wasDown = !!keys[e.key.toLowerCase()];
+                keys[e.key.toLowerCase()] = true;
+                if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(e.key.toLowerCase()))
+                    e.preventDefault();
+                if (e.code === "Space")
+                    jump();
+                if (e.key.toLowerCase() === "e")
+                    toggleCar();
+                if (e.key.toLowerCase() === "f")
+                    mischief();
+                if (e.key.toLowerCase() === "q" && !wasDown)
+                    attack();
+            }
+        );
+        addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+        function jump() {
+            if (onGround && started && !inCar) {
+                vy = 7.2;
+                onGround = false;
+            }
+        }
+        function toggleCar() {
+            if (!started)
+                return;
+            if (!inCar) {
+                const nearby = cars.map(c => ({
+                    c,
+                    d: player.position.distanceTo(c.mesh.position)
+                })).sort((a, b) => a.d - b.d);
+                const nearest = nearby.find(v => !v.c.destroyed);
+                const wreck = nearby.find(v => v.c.destroyed);
+                if (nearest && nearest.d < 6) {
+                    activeCar = nearest.c;
+                    inCar = true;
+                    player.visible = false;
+                    say("上車了！使用 WASD 駕駛。");
+                } else
+                    if (wreck && wreck.d < 6) {
+                        say("這輛車已毀損，不能上車！");
+                    } else {
+                        say("走近未毀損的車輛才能上車。");
+                    }
+            } else {
+                inCar = false;
+                player.visible = true;
+                const m = activeCar.mesh,
+                side = new THREE.Vector3(Math.cos(m.rotation.y), 0, -Math.sin(m.rotation.y));
+                player.position.copy(m.position).add(side.multiplyScalar(3));
+                activeCar = null;
+                say("已下車。");
+            }
+            updateHud();
+            $("vehicleBtn").textContent = inCar ? "下車" : "上車";
+        }
+        function mischief() {
+            if (!started || inCar)
+                return;
+            let nearest = 99;
+            for (const o of SCENE_CONFIG.stalls || [])
+                nearest = Math.min(nearest, Math.hypot(player.position.x - o.x, player.position.z - o.z));
+            if (nearest < 5) {
+                wanted = Math.min(5, wanted + 1);
+                updateHud();
+                say("都市惡作劇！通緝等級 +1 ★");
+            } else
+                say("靠近都市攤位才能互動。");
+        }
+        let attackCooldown = 0, playerHitCooldown = 0;
+        function attack() {
+            if (!started || inCar || attackCooldown > 0)
+                return;
+            attackCooldown = .55;
+            let target = null,
+            best = 2.15;
+            for (const p of pedestrians) {
+                if (p.down > 0 || p.stun > 0)
+                    continue;
+                const dx = p.x - player.position.x;
+                const dz = p.z - player.position.z;
+                const dist = Math.hypot(dx, dz);
+                const facing = Math.sin(player.rotation.y) * dx + Math.cos(player.rotation.y) * dz;
+                if (dist < best && facing > -.25) {
+                    best = dist;
+                    target = p;
+                }
+            }
+            if (!target) {
+                say("靠近路人並面向對方，才能推擊。");
+                return;
+            }
+            const dx = target.x - player.position.x;
+            const dz = target.z - player.position.z;
+            const len = Math.max(.01, Math.hypot(dx, dz));
+            target.x += dx / len * 1.35;
+            target.z += dz / len * 1.35;
+            target.targetX = target.x + dx / len * 2.5;
+            target.targetZ = target.z + dz / len * 2.5;
+            target.stun = .75;
+            target.mesh.position.set(target.x, 0, target.z);
+            target.mesh.rotation.z = -.18;
+            wanted = Math.min(5, wanted + 1);
+            updateHud();
+            say("卡通推擊！通緝等級 +1 ★");
+        }
+
+        $("attack").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            e.stopPropagation();
+            attack();
+        });
+
+        $("interact").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            mischief();
+        });
+        $("vehicleBtn").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            toggleCar();
+        });
+        $("jump").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            jump();
+        });
+        const sprintBtn = $("sprint");
+        sprintBtn.addEventListener(
+            "pointerdown",
+            e => {
+                e.preventDefault();
+                sprintTouch = true;
+                sprintBtn.setPointerCapture(e.pointerId);
+                sprintBtn.style.filter = "brightness(.8)";
+            }
+        );
+        function endSprint() {
+            sprintTouch = false;
+            sprintBtn.style.filter = "";
+        }
+        sprintBtn.addEventListener("pointerup", endSprint);
+        sprintBtn.addEventListener("pointercancel", endSprint);
+        sprintBtn.addEventListener("lostpointercapture", endSprint);
+
+        $("phoneBtn").addEventListener(
+            "pointerdown",
+            e => {
+                e.preventDefault();
+                $("phonePanel").style.display = $("phonePanel").style.display === "block" ? "none" : "block";
+            }
+        );
+        $("phoneClose").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            $("phonePanel").style.display = "none";
+        });
+        $("timeSkip").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            worldTime = (worldTime + 6 / 24) % 1;
+            say("時間已快轉 6 小時");
+        });
+
+        $("play").onclick = () => {
+            started = true;
+            $("start").style.display = "none";
+            say("出發！探索錶哥都市吧！");
+        };
+        const joyEl = $("joystick"), stick = $("stick");
+        let joyPointer = null;
+        joyEl.addEventListener("pointerdown", e => {
+            joyPointer = e.pointerId;
+            joyEl.setPointerCapture(joyPointer);
+            moveJoy(e);
+        });
+        joyEl.addEventListener("pointermove", e => {
+            if (e.pointerId === joyPointer)
+                moveJoy(e);
+        });
+        function moveJoy(e) {
+            const r = joyEl.getBoundingClientRect(),
+            dx0 = e.clientX - (r.left + r.width / 2),
+            dy0 = e.clientY - (r.top + r.height / 2),
+            max = 42,
+            len = Math.hypot(dx0, dy0),
+            scale = len > max ? max / len : 1,
+            dx = dx0 * scale,
+            dy = dy0 * scale;
+            joy.x = dx / max;
+            joy.y = dy / max;
+            stick.style.transform = `translate(${dx}px,${dy}px)`;
+        }
+        function endJoy(e) {
+            if (e.pointerId === joyPointer) {
+                joyPointer = null;
+                joy.x = joy.y = 0;
+                stick.style.transform = "";
+            }
+        }
+        joyEl.addEventListener("pointerup", endJoy);
+        joyEl.addEventListener("pointercancel", endJoy);
+        // 搖桿左右已校正：螢幕左推會往畫面左，右推會往畫面右。
+        let dragging = false, lastX = 0, lastY = 0;
+        renderer.domElement.addEventListener("pointerdown", e => {
+            dragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        addEventListener("pointerup", () => dragging = false);
+        renderer.domElement.addEventListener(
+            "pointermove",
+            e => {
+                if (!dragging)
+                    return;
+                const dx = e.clientX - lastX,
+                dy = e.clientY - lastY;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                yaw -= dx * .006;
+                pitch = THREE.MathUtils.clamp(pitch + dy * .004, -.05, .75);
+            }
+        );
+        // JSON 匯入：格式錯誤會保留目前場景。
+        $("importBtn").onclick = () => $("sceneFile").click();
+        $("sceneFile").addEventListener(
+            "change",
+            async e => {
+                const f = e.target.files?.[0];
+                if (!f)
+                    return;
+                try {
+                    const parsed = JSON.parse(await f.text());
+                    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+                        throw Error("JSON 根節點必須是物件");
+                    const next = {
+                        ...structuredClone(DEFAULT_SCENE_CONFIG),
+                        ...parsed
+                    };
+                    for (const k of ["shops", "stalls", "buildings", "trees", "coins", "pedestrians", "cars"])
+                        if (next[k] !== undefined && !Array.isArray(next[k]))
+                            throw Error(k + " 必須是陣列");
+                    SCENE_CONFIG = next;
+                    buildScene(SCENE_CONFIG);
+                    say("場景匯入成功：" + (SCENE_CONFIG.name || "自訂場景"));
+                } catch (err) {
+                    say("匯入失敗：" + err.message);
+                }
+                e.target.value = "";
+            }
+        );
+        function collides(x, z, r = 0.65) {
+            if (Math.abs(x) > worldHalfSize - r || Math.abs(z) > worldHalfSize - r) {
+                return true;
+            }
+            return solidRects.some(
+                o => {
+                    const dx = x - o.x,
+                    dz = z - o.z,
+                    a = -(o.rotation || 0),
+                    lx = dx * Math.cos(a) - dz * Math.sin(a),
+                    lz = dx * Math.sin(a) + dz * Math.cos(a);
+                    return Math.abs(lx) < o.hx + r && Math.abs(lz) < o.hz + r;
+                }
+            );
+        }
+        function dynamicCollision(x, z, rx = .4, rz = .4, ignoreCar = null, ignorePed = null, includePedestrians = true) {
+            // 車輛使用旋轉矩形碰撞箱，尺寸略縮避免空氣牆。
+            for (const car of cars) {
+                if (car === ignoreCar || car.destroyed)
+                    continue;
+                const dx = x - car.mesh.position.x;
+                const dz = z - car.mesh.position.z;
+                const a = -car.mesh.rotation.y;
+                const lx = dx * Math.cos(a) - dz * Math.sin(a);
+                const lz = dx * Math.sin(a) + dz * Math.cos(a);
+                if (Math.abs(lx) < car.halfWidth + rx && Math.abs(lz) < car.halfDepth + rz)
+                    return true;
+            }
+            // 行人採用較窄的圓形碰撞箱。
+            if (includePedestrians)
+                for (const p of pedestrians) {
+                    if (p === ignorePed || p.down > 0)
+                        continue;
+                    if (Math.hypot(x - p.x, z - p.z) < (p.radius || .34) + Math.max(rx, rz))
+                        return true;
+                }
+            return false;
+        }
+
+        function moveWithCollision(obj, dx, dz, r = .65, dynamic = false, ignoreCar = null, ignorePed = null, includePedestrians = true) {
+            const nx = obj.position.x + dx,
+            nz = obj.position.z + dz;
+            if (!collides(nx, obj.position.z, r) && (!dynamic || !dynamicCollision(nx, obj.position.z, r * .62, r * .62, ignoreCar, ignorePed, includePedestrians)))
+                obj.position.x = nx;
+            if (!collides(obj.position.x, nz, r) && (!dynamic || !dynamicCollision(obj.position.x, nz, r * .62, r * .62, ignoreCar, ignorePed, includePedestrians)))
+                obj.position.z = nz;
+        }
+        function damageCar(car, amount) {
+            if (!car || car.destroyed)
+                return;
+            car.hp = Math.max(0, car.hp - amount);
+            const parts = car.mesh.userData.damageParts;
+            if (parts) {
+                const damage = 1 - car.hp / 100;
+                parts.hood.rotation.x = -damage * .24;
+                parts.hood.position.y = 1.28 - damage * .18;
+                parts.bumper.rotation.x = damage * .35;
+                parts.bumper.position.y = .52 - damage * .12;
+            }
+            spawnSparks(car, car.hp <= 35 ? 14 : 7);
+            if (car.hp <= 0) {
+                car.destroyed = true;
+                car.mesh.rotation.z = 0.12;
+                car.mesh.position.y = 0.15;
+                const parts = car.mesh.userData.damageParts;
+                if (parts) {
+                    parts.hood.rotation.x = -.48;
+                    parts.hood.position.y = 1.02;
+                    parts.bumper.rotation.x = .65;
+                    parts.bumper.position.y = .32;
+                }
+                say("車輛已毀損，車頭冒火花，無法上車！");
+                if (activeCar === car) {
+                    inCar = false;
+                    player.visible = true;
+                    player.position.copy(car.mesh.position);
+                    activeCar = null;
+                    $("vehicleBtn").textContent = "上車";
+                    updateHud();
+                }
+            } else {
+                say("車輛受損！剩餘耐久：" + car.hp + "%");
+            }
+        }
+        function vehicleHitsPedestrians() {
+            if (!inCar || !activeCar)
+                return;
+            const vehicle = activeCar.mesh;
+            for (const p of pedestrians) {
+                if (p.down > 0)
+                    continue;
+                const dx0 = p.x - vehicle.position.x;
+                const dz0 = p.z - vehicle.position.z;
+                const a0 = -vehicle.rotation.y;
+                const lx0 = dx0 * Math.cos(a0) - dz0 * Math.sin(a0);
+                const lz0 = dx0 * Math.sin(a0) + dz0 * Math.cos(a0);
+                if (Math.abs(lx0) < 1.7 && Math.abs(lz0) < 2.65) {
+                    const dx = p.x - vehicle.position.x,
+                    dz = p.z - vehicle.position.z,
+                    len = Math.max(.01, Math.hypot(dx, dz));
+                    p.x += dx / len * 2.8;
+                    p.z += dz / len * 2.8;
+                    p.targetX = p.x;
+                    p.targetZ = p.z;
+                    p.mesh.position.set(p.x, 0, p.z);
+                    p.mesh.rotation.z = Math.PI / 2;
+                    p.down = 3.5;
+                    wanted = Math.min(5, wanted + 1);
+                    updateHud();
+                    say("路熊被車輛撞倒！通緝等級 +1 ★");
+                }
+            }
+        }
+
+        function updateDayNight(dt) {
+            worldTime = (worldTime + dt / DAY_LENGTH_SECONDS) % 1;
+            const hour = worldTime * 24;
+            const daylight = THREE.MathUtils.clamp((Math.sin((hour - 6) / 12 * Math.PI) + .12) / 1.12, 0, 1);
+            const night = 1 - daylight;
+            const sky = new THREE.Color(0x101b38).lerp(new THREE.Color(0x9bc9dc), daylight);
+            if (hour > 17 && hour < 20)
+                sky.lerp(new THREE.Color(0xf0a36f), Math.sin((hour - 17) / 3 * Math.PI) * .5);
+            if (hour > 4 && hour < 7)
+                sky.lerp(new THREE.Color(0xf0a36f), Math.sin((hour - 4) / 3 * Math.PI) * .3);
+            scene.background.copy(sky);
+            scene.fog.color.copy(sky);
+            hemi.intensity = .45 + daylight * 1.8;
+            sun.intensity = .12 + daylight * 2;
+            sun.position.set(Math.cos(worldTime * Math.PI * 2) * 38, 8 + daylight * 38, Math.sin(worldTime * Math.PI * 2) * 32);
+            for (const light of (window.streetLights || []))
+                light.intensity = night > .35 ? 1.7 : 0;
+            const hh = String(Math.floor(hour)).padStart(2, "0");
+            const mm = String(Math.floor((hour % 1) * 60)).padStart(2, "0");
+            const timeEl = document.getElementById("phoneTime");
+            if (timeEl)
+                timeEl.textContent = hh + ":" + mm;
+            const skyEl = document.getElementById("phoneSky");
+            if (skyEl)
+                skyEl.textContent = night > .65 ? "夜晚" : (hour < 7 || hour > 17 ? "晨昏" : "晴朗");
+            const coinEl = document.getElementById("phoneCoins");
+            if (coinEl)
+                coinEl.textContent = coins;
+            const carEl = document.getElementById("phoneCar");
+            if (carEl)
+                carEl.textContent = inCar && activeCar ? activeCar.type : "步行";
+        }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), .04),
+            t = clock.elapsedTime;
+            updateDayNight(dt);
+            coinMeshes.forEach(c => {
+                c.rotation.y += dt * 1.7;
+                c.position.y = 1.25 + Math.sin(t * 2 + c.position.x) * .16;
+            });
+            cars.forEach(car => {
+                if (car.hitCooldown > 0)
+                    car.hitCooldown -= dt;
+            });
+            attackCooldown = Math.max(0, attackCooldown - dt);
+            playerHitCooldown = Math.max(0, playerHitCooldown - dt);
+            for (let i = sparkParticles.length - 1; i >= 0; i--) {
+                const sp = sparkParticles[i];
+                sp.life -= dt;
+                sp.vy -= 8 * dt;
+                sp.mesh.position.x += sp.vx * dt;
+                sp.mesh.position.y += sp.vy * dt;
+                sp.mesh.position.z += sp.vz * dt;
+                sp.mesh.scale.multiplyScalar(Math.max(.01, 1 - dt * 2.8));
+                if (sp.life <= 0) {
+                    world.remove(sp.mesh);
+                    sp.mesh.geometry.dispose();
+                    sp.mesh.material.dispose();
+                    sparkParticles.splice(i, 1);
+                }
+            }
+            pedestrians.forEach(
+                p => {
+                    if (p.attackCooldown > 0)
+                        p.attackCooldown -= dt;
+                    if (p.stun > 0) {
+                        p.stun -= dt;
+                        p.mesh.rotation.z = -.18 * (p.stun / .75);
+                        if (p.stun <= 0)
+                            p.mesh.rotation.z = 0;
+                        return;
+                    }
+                    if (p.down > 0) {
+                        p.down -= dt;
+                        p.mesh.rotation.z = Math.PI / 2;
+                        if (p.down <= 0) {
+                            p.mesh.rotation.z = 0;
+                            p.targetX = (Math.random() - .5) * 82;
+                            p.targetZ = (Math.random() - .5) * 82;
+                        }
+                        return;
+                    }
+                    const playerDistance = Math.hypot(player.position.x - p.x, player.position.z - p.z);
+                    if (p.aggressive && started && playerDistance < 5.5) {
+                        p.targetX = player.position.x;
+                        p.targetZ = player.position.z;
+                        if (playerDistance < 1.25 && p.attackCooldown <= 0 && playerHitCooldown <= 0) {
+                            const ax = player.position.x - p.x;
+                            const az = player.position.z - p.z;
+                            const al = Math.max(.01, Math.hypot(ax, az));
+                            const px = player.position.x + ax / al * 1.05;
+                            const pz = player.position.z + az / al * 1.05;
+                            if (!collides(px, pz, .38) && !dynamicCollision(px, pz, .25, .25, null, p)) {
+                                player.position.x = px;
+                                player.position.z = pz;
+                            }
+                            playerHitCooldown = 1.1;
+                            p.attackCooldown = 1.8;
+                            say("有路熊對你使出卡通推擊！");
+                        }
+                    }
+                    let dx = p.targetX - p.x,
+                    dz = p.targetZ - p.z,
+                    dist = Math.hypot(dx, dz);
+                    const chasing = p.aggressive && !inCar && started && playerDistance < 5.5;
+
+                    if (dist < (chasing ? 1.25 : 1.2)) {
+                        if (chasing) {
+                            // 追到玩家附近就停下，不要重新隨機選目標
+                            dist = 0;
+                        } else {
+                            p.targetX = (Math.random() - .5) * 82;
+                            p.targetZ = (Math.random() - .5) * 82;
+                            dx = p.targetX - p.x;
+                            dz = p.targetZ - p.z;
+                            dist = Math.hypot(dx, dz);
+                        }
+                    }
+                    if (dist > .01) {
+                        const nx = dx / dist,
+                        nz = dz / dist,
+                        step = p.speed * dt;
+                        const nextX = p.x + nx * step;
+                        const nextZ = p.z + nz * step;
+
+                        // 玩家碰撞檢查
+                        const playerDistance = Math.hypot(nextX - player.position.x, nextZ - player.position.z);
+
+                        const hitPlayer = !inCar && playerDistance < 1.05;
+
+                        if (hitPlayer || collides(nextX, nextZ, .34) || dynamicCollision(nextX, nextZ, .27, .27, null, p)) {
+                            p.targetX = (Math.random() - .5) * 82;
+                            p.targetZ = (Math.random() - .5) * 82;
+                        } else {
+                            p.x = nextX;
+                            p.z = nextZ;
+                        }
+                        // 平滑轉身，避免每一幀硬切方向
+                        const targetAngle = Math.atan2(nx, nz);
+                        let angleDiff = targetAngle - p.mesh.rotation.y;
+                        angleDiff = Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff));
+                        p.mesh.rotation.y += angleDiff * Math.min(1, dt * 7);
+                        p.mesh.position.set(p.x, 0, p.z);
+                        animateBearWalk(p.mesh, true, dt, true);
+                    } else {
+                        animateBearWalk(p.mesh, false, dt, true);
+                    }
+                    // 路熊自動撿取附近熊幣
+                    for (let i = coinMeshes.length - 1; i >= 0; i--) {
+                        const coin = coinMeshes[i];
+
+                        const distance = Math.hypot(coin.position.x - p.x, coin.position.z - p.z);
+
+                        if (distance < 1.2) {
+                            world.remove(coin);
+                            coinMeshes.splice(i, 1);
+
+                            // 記錄這隻路熊撿到的熊幣
+                            p.coins++;
+                        }
+                    }
+                }
+            );
+            if (started) {
+                const pos = inCar && activeCar ? activeCar.mesh.position : player.position;
+                $("coordinates").textContent = `X: ${Math.round(pos.x)} | Z: ${Math.round(pos.z)}`;
+                let forward = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0) - joy.y;
+                // 反轉搖桿 X 軸，修正原本左右相反的問題。
+                let side = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0) - joy.x;
+                const len = Math.hypot(forward,
+                side);
+                if (len > 1) {
+                    forward /= len;
+                    side /= len;
+                }
+                const speed = (keys.shift || sprintTouch) ? 10.5 : 5.3, dir = new THREE.Vector3(Math.sin(yaw),
+                0,
+                Math.cos(yaw)), right = new THREE.Vector3(Math.cos(yaw),
+                0,
+                -Math.sin(yaw));
+                const move = dir.multiplyScalar(forward).add(right.multiplyScalar(side));
+                if (inCar && activeCar) {
+                    const vehicle = activeCar.mesh;
+                    const turn = (keys.a || keys.arrowleft ? 1 : 0) - (keys.d || keys.arrowright ? 1 : 0) - joy.x;
+                    vehicle.rotation.y += turn * dt * 2.15;
+                    const fwd = new THREE.Vector3(Math.sin(vehicle.rotation.y),
+                    0,
+                    Math.cos(vehicle.rotation.y));
+                    const dx = fwd.x * forward * activeCar.speed * dt;
+                    const dz = fwd.z * forward * activeCar.speed * dt;
+                    const blocked = collides(vehicle.position.x + dx,
+                    vehicle.position.z + dz,
+                    1.45) || dynamicCollision(vehicle.position.x + dx,
+                    vehicle.position.z + dz,
+                    1.35,
+                    2.25,
+                    activeCar,
+                    null,
+                    false);
+                    if (blocked) {
+                        if (Math.abs(forward) > 0.15 && activeCar.hitCooldown <= 0) {
+                            const hitCar = activeCar;
+                            damageCar(hitCar, 12);
+                            if (activeCar)
+                                activeCar.hitCooldown = 0.7;
+                        }
+                    } else {
+                        moveWithCollision(vehicle, dx, dz, 1.4, true, activeCar, null, false);
+                    }
+                    if (activeCar) {
+                        player.position.copy(vehicle.position);
+                    }
+                    player.position.copy(vehicle.position);
+                    vehicleHitsPedestrians();
+                } else {
+                    moveWithCollision(player,
+                    move.x * speed * dt,
+                    move.z * speed * dt,
+                    .55,
+                    true,
+                    null,
+                    null);
+                    if (move.lengthSq() > .001)
+                        player.rotation.y = Math.atan2(move.x,
+                        move.z);
+                    vy -= 18 * dt;
+                    player.position.y += vy * dt;
+                    if (player.position.y <= 0) {
+                        player.position.y = 0;
+                        vy = 0;
+                        onGround = true;
+                    }
+                }
+                animateBearWalk(player,
+                !inCar && move.lengthSq() > .001,
+                dt);
+                for (let i = coinMeshes.length - 1;
+                i >= 0;
+                i--) {
+                    if (coinMeshes[i].position.distanceTo(new THREE.Vector3(player.position.x, 1.2, player.position.z)) < 1.5) {
+                        world.remove(coinMeshes[i]);
+                        coinMeshes.splice(i, 1);
+                        coins++;
+                        updateHud();
+                        say("熊幣 +1！");
+                    }
+                }
+            }
+            const focus = inCar && activeCar ? activeCar.mesh.position : player.position, target = new THREE.Vector3(focus.x, focus.y + 1.5, focus.z), distance = inCar ? 11 : 8.8, horiz = Math.cos(pitch) * distance, vert = Math.sin(pitch) * distance + 3.2;
+            camera.position.set(target.x - Math.sin(yaw) * horiz, target.y + vert, target.z - Math.cos(yaw) * horiz);
+            camera.lookAt(target);
+            renderer.render(scene, camera);
+        }
+        camera.position.set(0, 7, 12);
+        camera.lookAt(0, 1, 0);
+        animate();
+        addEventListener(
+            "resize",
+            () => {
+                camera.aspect = innerWidth / innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(innerWidth, innerHeight);
+            }
+        );
+    </script>
+</body>
+</html>

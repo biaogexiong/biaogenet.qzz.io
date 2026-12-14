@@ -8,5 +8,10 @@
     "name": "📋<br>熊格測試",
     "url": "https://biaogenet.qzz.io/misc/games/personality.html",
     "type": "text"
-  }
+  },
+  {
+    "name": "🚘<br>GTA",
+    "url": "https://biaogenet.qzz.io/misc/games/gta.html",
+    "type": "action master-like"
+  }  
 ]
