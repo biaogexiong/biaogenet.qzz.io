@@ -4768,8 +4768,8 @@
             joy.y;
           // 反轉搖桿 X 軸，修正原本左右相反的問題。
           let side =
-            (keys.d || keys.arrowright ? 1 : 0) -
-            (keys.a || keys.arrowleft ? 1 : 0) -
+            (keys.d || keys.arrowright ? 0 : 1) -
+            (keys.a || keys.arrowleft ? 0 : 1) -
             joy.x;
           const len = Math.hypot(forward, side);
           if (len > 1) {
